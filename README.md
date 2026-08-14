@@ -57,6 +57,27 @@ This is a prototype, not a validated forecasting product.
 5. Compare multi-agent performance against a single-agent baseline.
 6. Add configurable domain templates for market intelligence and strategic research.
 
-## Commercial pilot
+## Commercial pilot — US$300 fixed
 
-The prototype can be adapted to a scoped real-world forecasting or research question. A pilot deliverable can include a probabilistic forecast, evidence trail, disagreement map, red-team analysis, deterministic calculations, probability-update report, and source/uncertainty audit.
+I am offering a limited fixed-scope pilot for teams that have a concrete forecasting, market-intelligence, risk, or strategic-research question.
+
+**Scope:** one clearly defined real-world question.
+
+**Target turnaround:** within 3 days after the question and required context/data are agreed.
+
+**Deliverables:**
+
+- structured probabilistic forecast or decision-oriented research conclusion;
+- independent multi-agent first-pass judgments;
+- disagreement and assumption map;
+- base-rate and deterministic data checks where applicable;
+- web evidence trail and source-quality audit;
+- red-team challenge and failure-mode analysis;
+- second-round probability updates and aggregate result;
+- concise uncertainty and unresolved-evidence summary.
+
+**Pilot price:** **US$300 fixed** for the scoped evaluation above. Larger data-integration, automation, or production-engineering work is quoted separately.
+
+This is an experimental research workflow, not financial, legal, medical, or other regulated professional advice, and the pilot does not claim guaranteed predictive accuracy.
+
+For a pilot inquiry, open a GitHub issue with a short description of the question and the decision it is intended to support.
