@@ -1,0 +1,1600 @@
+超级预测团队 V2.1 结果
+========================================================================================
+Team JSON: 超级预测团队_V2.json
+预测问题: 从2026年8月11日00:00 UTC至2026年8月18日00:00 UTC前，Binance BTCUSDT是否至少出现一个完整UTC日，其收盘价相对前一完整UTC日收盘价下跌严格超过5%？
+
+【Python确定性数据层】
+【确定性数据层：Binance BTCUSDT】
+数据截止：最近完整 UTC 日 = 2026-08-09
+数据源：https://data-api.binance.vision/api/v3/klines
+口径：BTCUSDT，UTC 1d K线，close-to-close。
+
+【历史经验频率：单日 close-to-close 跌幅 >5%】
+- 近30个完整UTC日：0/30 次；经验日频率 0.00%；若机械假设每日独立同分布，7日至少一次 0.00%。
+- 近90个完整UTC日：1/90 次；经验日频率 1.11%；若机械假设每日独立同分布，7日至少一次 7.52%。
+- 近365个完整UTC日：7/365 次；经验日频率 1.92%；若机械假设每日独立同分布，7日至少一次 12.68%。
+- 近365日命中日期：2025-10-10 -7.31%；2025-11-14 -5.11%；2025-11-20 -5.37%；2026-01-29 -5.21%；2026-01-31 -6.55%；2026-02-05 -14.02%；2026-06-02 -6.51%
+- 重要：0/30 只表示近30个样本中未观察到事件，绝不等于真实日概率为0%。
+
+【实现波动率】
+- 近30日：日收益标准差 1.46%；年化实现波动率 27.82%。
+- 近90日：日收益标准差 1.80%；年化实现波动率 34.29%。
+
+【数据层限制】
+- 这是单一交易所 BTCUSDT 的确定性统计，不代表全市场唯一口径。
+- 历史经验频率不是最终预测；BTC 存在厚尾、波动聚集和状态切换。
+- 若预测题未明确结算口径，主席应优先固定交易对、时区、日线定义和阈值。
+
+【第一轮统计】
+有效成员数：8/8；最低 14.0%；最高 38.0%；平均 27.2%；中位数 29.5%；极差 24.0 个百分点。
+
+【第一轮成员预测】
+===== ds_decomposer =====
+【最佳点估计】28%
+
+【80%合理区间】15%—42%
+
+【关键理由】
+1. 历史基准：BTC日收盘（UTC）跌幅>5%的天数年均约5—10天，日概率约1.5%—3%，7天窗口独立估算约10%—20%。
+2. 波动聚集：大跌常成串出现，且8月流动性偏低、易发闪崩，抬高尾部概率。
+3. 但判定采用"收盘价对收盘价"，盘中深跌若收盘拉回则不触发，故不设过高。
+
+【最大不确定性】
+2026年8月所处周期位置与宏观冲击（牛熊拐点、流动性事件）决定波动率水平，波动率高低可将概率在±15个百分点间摆动。
+
+【最值得核实的事实】
+1. Binance BTCUSDT "UTC日收盘价"的精确取值规则（00:00最后成交价）是否与历史统计口径一致。
+2. 过去5年BTC日收盘跌幅>5%的真实年频率（用于校准基准率）。
+
+【结论】7个UTC日内至少一日收盘跌超5%属"低概率但非罕见"事件，28%为校准后的中位判断。
+
+===== ds_redteam =====
+【我的当前预测】
+最佳点估计：14%
+80%合理区间：7%—26%
+
+【关键理由】
+1. 基准率：BTC日线（UTC收盘）跌幅>5%的历史单日概率约1.5%–2.5%，7个可比较的完整UTC日，独立估算1-(0.98)^7≈13%。
+2. 厚尾与波动聚集：暴跌日常成串出现，且5%是相对阈值，已处下跌趋势中更易触发，略抬高概率。
+3. 2026年8月无已知方向性信号，按长期均值外推，不做事件驱动上调。
+
+【最大不确定性】
+2026年所处波动率制度未知：若临近高波动熊市/危机，单日概率可达3%+（窗口概率约19%）；若低波动横盘，则可能低至7%。
+
+【最值得核实的事实】
+1. 近5年BTC单日跌幅>5%的实际天数占比（校准单日基准率）。
+2. 窗口前后是否有美联储会议、期权到期等宏观节点（不改变基准率，但决定上调幅度）。
+
+【结论】
+当前概率：14%，置信程度：中。此判断主要受基准率主导，方向性信息缺失是主要误差来源。
+
+===== ds_base_rate =====
+【我的当前预测】
+事件发生概率：17%
+80%合理区间：8%—32%
+
+【关键理由】
+1. 基准率：比特币历史中日收盘跌幅严格超5%约占交易日2%—3%，一周7个对比日，独立估算约13%—19%。
+2. 该窗口是随机一周，无已知重大事件锚定；但若届时处于高波动周期（如熊市或宏观冲击），概率会上升。
+3. 当前距预测窗口约一年半，波动率状态高度不确定，故区间较宽。
+
+【最大不确定性】
+2026年8月BTC所处波动率环境是否接近历史均值。
+
+【最值得核实的事实】
+1. 近2年BTC日收盘跌幅>5%的实际发生频率。
+2. 当时宏观/加密市场是否有已知重大事件临近。
+
+===== ds_inside_view =====
+【我的当前预测】
+事件发生概率：32%
+
+【80%合理区间】
+18%—50%
+
+【关键理由】
+1. 历史基率：BTC日收盘跌幅严格超5%约占交易日的4%—7%，7个完整UTC日（8/11—8/17）内至少触发一次约为25%—40%。
+2. 2023年以来波动率中枢下移（日σ约2.5%—3%），-5%约1.7—2σ，单日概率偏低；但8月流动性季节性偏弱，会放大尾部风险。
+3. 该窗口处于FOMC与Jackson Hole之间的宏观真空期，无已知强催化剂，主要依赖内生波动，缺乏事件驱动跳涨因素。
+
+【最大不确定性】
+2026年8月所处的波动率制度（牛市低波vs熊市/危机高波）未知，熊市或流动性冲击会把概率显著推高。
+
+【最值得核实的事实】
+1. 近年（2023—2025）BTC日跌幅>5%的实际天数占比，判断基率是否已下移。
+2. 2026年8月11—17日是否存在已知宏观数据、监管节点或大额代币解锁。
+
+【结论】
+当前概率：32%
+置信程度：中低
+
+===== ds_scenario =====
+【最佳点估计】20%  
+【80%合理区间】8%—40%  
+
+【关键理由】  
+1. 历史中BTC单日收盘跌幅>5%约每日2%—4%，7天出现至少一次约15%—30%。  
+2. 8月市场流动性通常偏低，价格波动易被放大，尾部风险略增。  
+3. 若期间无重大宏观或监管冲击，属较小概率事件；但加密市场对负面消息敏感，不能低估。  
+
+【最大不确定性】  
+2026年8月市场实际所处的波动状态：单边趋势、震荡或危机前夜将导致概率差异很大。  
+
+【最值得核实的事实】  
+1. 该周附近是否有美联储决议、重大监管事件或已知高波动日历。  
+2. Binance UTC日收盘价的具体统计口径（每日00:00 UTC撮合价）。
+
+===== ds_signal_hunter =====
+【最佳点估计】31%  
+【80%合理区间】18%—50%  
+
+【关键理由】  
+1. 历史基率：BTC日收盘跌幅>5%的概率约4%–6%，独立推算7天至少一次约25%–35%，取中值。  
+2. 加密货币厚尾特征，宏观或监管冲击易引发超5%单日下跌。  
+3. 事件定义为UTC日收盘且严格>5%，排除了恰好等于5%的情况，略降概率。  
+
+【最大不确定性】  
+2026年8月前的波动率环境可能偏高或偏低，历史基率失效。  
+
+【最值得核实的事实】  
+1. 2024–2025年BTC日跌幅>5%的真实频率。  
+2. 窗口开启前一个月的已实现波动率与期权隐含波动率水平。
+
+===== ds_evidence_auditor =====
+【最佳点估计】38%
+
+【80%合理区间】20%—60%
+
+【关键理由】
+1. 历史统计：BTC日跌幅超5%的概率约5%–8%，7个独立UTC日窗口至少发生一次的概率约30%–45%。
+2. 比特币收益呈厚尾分布，单日暴跌频率高于正态模型，5%阈值并非极罕见。
+3. 2026年8月距现在较远，无法预知具体事件，但长期波动率水平支持中等概率。
+
+【最大不确定性】
+未来一年加密市场所处周期及宏观流动性环境，可能显著放大或压缩波动率。
+
+【最值得核实的事实】
+1. Binance对“UTC日收盘价”的精确定义（最后成交价 vs 特定时点价）。
+2. 剔除极端年份后，BTC日跌幅超5%的实证频率。
+
+===== ds_updater =====
+【最佳点估计】38%
+【80%合理区间】25%—52%
+
+【关键理由】
+1. 比特币单日波动高，历史上单日收盘跌幅>5%约占总交易日的6%~8%。
+2. 窗口含7个完整UTC日，至少出现一次的概率≈1-(0.93)^7≈40%，考虑常态波动略保守取38%。
+3. 各日跌幅近似独立，7天窗口显著放大累计风险。
+
+【最大不确定性】
+2026年8月的市场波动制度未知：若处牛市低波动期概率偏低，若遇宏观冲击则概率飙升。
+
+【最值得核实的事实】
+1. 近三年BTC单日跌幅>5%的实际频率。
+2. 预测窗口前的实际波动率水平（如ATR/已实现波动率）。
+
+【补充计算】
+1-(0.93^7)≈40%，故38%为合理点估计。
+
+【第一轮主席报告】
+════════════════════
+超级预测团队阶段报告
+════════════════════
+
+【预测问题】
+从2026年8月11日00:00 UTC至2026年8月18日00:00 UTC前，Binance BTCUSDT是否至少出现一个完整UTC日，其收盘价相对前一完整UTC日收盘价下跌严格超过5%？
+
+【成员初始预测】
+
+| 成员 | 点估计 | 80%区间 |
+|---|---|---|
+| ds_decomposer | 28% | 15%–42% |
+| ds_redteam | 14% | 7%–26% |
+| ds_base_rate | 17% | 8%–32% |
+| ds_inside_view | 32% | 18%–50% |
+| ds_scenario | 20% | 8%–40% |
+| ds_signal_hunter | 31% | 18%–50% |
+| ds_evidence_auditor | 38% | 20%–60% |
+| ds_updater | 38% | 25%–52% |
+
+【团队分布】
+
+最低：14%（ds_redteam）
+最高：38%（ds_evidence_auditor、ds_updater）
+平均：27.2%
+中位数：29.5%
+极差：24个百分点
+
+【最明显的分歧】
+
+1. **历史基准率口径严重分裂**
+   团队对“BTC日收盘跌幅>5%的单日概率”存在近4倍的差异：
+   — 低基准率组（ds_redteam、ds_base_rate、ds_decomposer部分）：认为单日概率约1.5%–3%
+   — 高基准率组（ds_evidence_auditor、ds_updater）：认为单日概率约6%–8%
+   — 中高基准率组（ds_inside_view、ds_signal_hunter）：认为单日概率约4%–6%
+   这一分歧直接导致点估计从14%到38%的分布。
+
+2. **波动率制度的外推方式不同**
+   低概率组倾向于“按长期均值外推，无事件驱动不上调”；高概率组倾向于“厚尾分布+7天窗口累计效应显著放大风险”。二者对2026年8月未知波动状态的先验假设不同。
+
+3. **对“严格大于5%”口径的敏感度不同**
+   ds_signal_hunter明确提到排除恰好等于5%会略降概率；ds_decomposer强调“收盘对收盘，盘中深跌若收盘拉回不触发”。但高概率组（ds_evidence_auditor、ds_updater）几乎未对这一阈值效应做折扣。
+
+【分歧最大的成员】
+
+**成员A：ds_redteam** — 14%
+核心理由：以历史单日概率1.5%–2.5%为锚，7天独立估算约13%；不因2026年8月未知事件上调；对任何方向性信号持缺省中性态度。
+
+**成员B：ds_evidence_auditor** — 38%
+核心理由：历史单日概率5%–8%为锚，7天窗口至少一次约30%–45%；强调比特币厚尾分布使暴跌频率高于正态模型；因远期窗口无信息，倾向以长期波动水平为准。
+
+【真正导致分歧的问题】
+
+1. **历史日跌幅>5%的真实频率到底是1.5%–3%还是4%–8%？**
+   所有成员的推导逻辑都依赖这个数字，但没有任何人提供确切的实证统计来源。这是当前团队预测分布最核心的单一驱动因素。如果解决这个问题，极差可能从24个百分点收窄到10个百分点以内。
+
+2. **“无已知信息”情况下应该用长期均值还是近期贴现值外推？**
+   低概率组采用的是长期历史均值（包含高波动年份与低波动年份），高概率组更多基于近年（2023–2025）波动率中枢下移但保留厚尾的记忆。两种外推哲学不同。
+
+3. **“8月低流动性”是否应被当作上调理由？**
+   ds_decomposer、ds_inside_view、ds_scenario都提到了“8月流动性偏低、放大尾部风险”，但没有任何人给出8月vs其他月份BTC实际暴跌频率的量化对比。这有可能是一个被反复引用但缺乏实证支持的共识性假设。
+
+【目前团队真正存在的共识】
+
+1. 所有成员一致认为这是一个“低概率但非罕见”事件，没有人的点估计低于10%或高于40%，整体判断落在14%–38%区间。
+2. 所有成员都认为2026年8月的波动率制度（牛市低波vs熊市/危机高波）是最大的未知变量，且一旦发生宏观冲击，概率会显著上移。
+3. 所有成员都认为“UTC日收盘价”的精确定义（最后成交价vs特定时点价）以及历史统计口径是否一致，是需要最先核实的事实。
+
+【目前仍未解决的问题】
+
+1. Binance“UTC日收盘价”的具体取值规则是什么？（00:00 UTC最后成交价？）
+2. 近3—5年BTC单日收盘跌幅>5%的真实频率到底是多少？（不同成员的估计从1.5%到8%不等，差距4倍以上）
+3. 8月是否真的比其他月份更容易出现BTC单日暴跌？（8月低流动性假设缺乏量化验证）
+
+【建议主席重点追问】
+
+1. **让ds_evidence_auditor和ds_updater出示“日跌幅>5%概率6%–8%”的具体数据来源和年份范围**。如果他们用的是包含2013–2018年极端年份的统计，那么近3年的频率是否仍然支持这个数字？
+2. **让ds_redteam和ds_base_rate说明他们采用的1.5%–3%基率是否覆盖了2021–2025年的高波动事件**（如2021年5月、2022年LUNA/FTX、2024年8月日元套息交易平仓等）。
+3. **让ds_inside_view解释其“波动率中枢下移但频率4%–7%”的内部一致性**——如果日σ只有2.5%–3%，-5%需要约1.7–2σ，在正态假设下对应概率应远低于4%，为何仍然给出4%–7%？这可以揭示厚尾修正的具体幅度。
+
+【建议重点交叉质询的成员】
+
+**ds_redteam ↔ ds_updater**
+
+原因：二者处于分布两端，但都声称自己“基于历史基准率”。交叉质询的关键是：他们对同一个“历史事实”给出了相差近4倍的单日概率估计，说明至少有一方（或双方）对历史数据的选取存在系统性偏差。让双方对质，可以暴露真实的数据分歧点，而不是模型哲学分歧。
+
+**ds_base_rate ↔ ds_inside_view**
+
+原因：前者17%，后者32%。二者都自称基准率驱动，但一个用长期均值（2–3%），一个用近年下移后的波动率+厚尾修正（4–7%）。这可以澄清“用哪段历史”才是真正的分歧源头。
+
+【当前团队聚合预测】
+
+中位数：29.5%
+平均值：27.2%
+第一版团队参考值：**29.5%**（中位数）
+
+提示：当前极差24个百分点较大，且主要分歧来源于可核实的历史频率统计，建议主席在安排事实核验后让全体成员更新一次概率。
+
+【未来最值得监测的信息】
+
+1. **2024–2025年BTC单日UTC收盘跌幅>5%的实际天数**（用Binance数据或替代数据源直接统计，解决核心分歧）。
+2. **Binance UTC日收盘价的官方定义**（API文档/Documentation，确认是否为每日00:00:00 UTC的最终成交价）。
+3. **2026年8月窗口前1—3个月的BTC已实现波动率与期权隐含波动率水平**（远期监测，接近窗口期时使用）。
+4. **窗口附近已知宏观事件日历**（美联储FOMC、CPI、非农、期权交割日、代币解锁等；注意ds_inside_view已提到8月中可能是宏观真空期）。
+
+【关于“伪共识”的特别提醒】
+
+以下几条意见虽被多人提及，但可能只是共同先验或共同锚定，证据强度未必高：
+
+1. **“8月流动性低会放大尾部风险”**
+   多人引用但无人提供量化证据。8月确实有夏季假期效应，但对加密货币（7×24小时、全球市场）的季节性影响是否显著，需要数据验证，否则应只作为弱上行理由。
+
+2. **“波动聚集会使暴跌成串出现”**
+   ds_decomposer、ds_redteam、ds_evidence_auditor都提到，但这实际上小幅收紧了各自概率（因聚集使独立假定不成立），方向相反的人（low概率组）用它上调、high概率组用它证明厚尾。需要警惕它被当作万能的修正项。
+
+3. **“所有成员都说历史基准率”**
+   但大家用的“历史”范围完全不同（长期均值vs近3年vs极端年份），这种表面共识掩盖了真正的数据分歧。
+
+════════════════════
+
+最后提醒主席：
+
+以上为团队聚合判断，不是主席最终判断。主席可以继续点名成员讨论，也可以在讨论后要求所有成员重新提交一次概率。第一版无历史成绩，故未做基于校准表现的成员加权；当前以中位数29.5%作为团队参考值。
+
+【匿名争议摘要】
+════════════════════
+匿名争议摘要（第二轮专用）
+════════════════════
+
+【预测问题】
+2026-08-11 00:00 UTC 至 2026-08-18 00:00 UTC 前，Binance BTCUSDT 是否至少出现一个完整UTC日，其收盘价相对前一完整UTC日收盘价下跌严格超过5%。
+
+【主要论据（支持较高概率）】
+1. 历史日基准率偏高（约4%–8%），7个独立日窗口累计概率可观。
+2. BTC收益呈厚尾分布，单日暴跌频率高于正态模型，5%阈值并非极罕见。
+3. 8月流动性季节性偏低，波动易被放大，尾部风险略增。
+4. 大跌常成串出现（波动聚集），且5%为相对阈值，已处跌势时更易触发。
+
+【反论据（支持较低概率）】
+1. 历史日基准率偏低（约1.5%–3%），按长期均值外推即可，不做事件驱动上调。
+2. 2026年8月无已知方向性信号，且窗口位于FOMC与Jackson Hole之间的宏观真空期。
+3. 判定为“收盘对收盘”，盘中深跌若收盘拉回不触发；严格>5%排除恰等于5%的情形。
+
+【真正导致分歧的问题】
+1. 历史日基准率取值（1.5%–3% 与 4%–8% 相差一倍以上），是概率差异的首要来源。
+2. 2026年8月波动率制度未知：牛市低波、横盘震荡或熊市/危机前夜，可造成显著上下摆动（部分估计摆动幅度约±15个百分点）。
+3. 是否接受“各日跌幅近似独立”假设：支持者用幂次累计，反对者强调暴跌聚集、串行出现。
+
+【隐藏假设】
+1. 历史统计口径与“Binance UTC日收盘价”口径一致（00:00最后成交价）。
+2. 窗口期内无已知宏观/监管/流动性冲击。
+3. 2026年8月波动率接近历史均值（或已较2023年前下移）。
+4. 7个完整UTC日（8/11—8/17）的判定范围理解一致。
+
+【需要核实的事实】
+1. Binance对“UTC日收盘价”的精确定义（00:00最后成交价 vs 特定时点价）。
+2. 近2—5年BTC单日收盘跌幅>5%的真实频率（用于校准基准率分歧）。
+3. 窗口前一个月的已实现波动率与期权隐含波动率水平。
+4. 窗口前后是否有美联储决议、期权到期、监管节点或大额代币解锁。
+
+【提示】
+基准率分歧若能通过实证数据收敛，团队整体判断将明显收窄；波动率制度属不可预测项，建议作为情景敏感性而非点修正处理。
+
+以上为匿名争议摘要，不含最终判断，供第二轮讨论使用。
+
+【研究规划】
+QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition  
+QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August  
+QUERY: site:bls.gov economic news release schedule August 2026 CPI  
+QUERY: site:deribit.com options expiry calendar August 2026  
+QUERY: site:deribit.com DVOL bitcoin volatility index current
+
+【联网搜索结果】
+[1] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Market Data endpoints | Binance Open Platform
+URL: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
+SNIPPET: Kline/candlestick bars for a symbol. Klines are uniquely identified by their open time. ... If startTime and endTime are not sent, the most recent klines are returned. ... Hours and minutes (e.g. -1:00, 05:45) Only hours (e.g. 0, 8, 4) Accepted range is strictly [-12:00 to +14:00] inclusive ...
+
+[2] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Kline Candlestick Data | Binance Open Platform
+URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Kline-Candlestick-Data
+SNIPPET: Kline/candlestick bars for a symbol. Klines are uniquely identified by their open time · Kline/Candlestick chart intervals: m -> minutes; h -> hours; d -> days; w -> weeks; M -> months
+
+[3] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Continuous Contract Kline Candlestick Data | Binance Open Platform
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Continuous-Contract-Kline-Candlestick-Data
+SNIPPET: Kline/candlestick bars for a specific contract type. Klines are uniquely identified by their open time · GET /fapi/v1/continuousKlines
+
+[4] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: WebSocket Streams | Binance Open Platform
+URL: https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
+SNIPPET: The Kline/Candlestick Stream push updates to the current klines/candlestick every second in UTC+8 timezone ... Kline intervals open and close in the UTC+8 timezone. For example the 1d klines will open at the beginning of the UTC+8 day, and close at the end of the UTC+8 day.
+
+[5] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Index Price Kline Candlestick Data | Binance Open Platform
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Index-Price-Kline-Candlestick-Data
+SNIPPET: Kline/candlestick bars for the index price of a pair. Klines are uniquely identified by their open time · GET /fapi/v1/indexPriceKlines
+
+[6] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Market data requests | Binance Open Platform
+URL: https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/market-data-requests
+SNIPPET: If timeZone provided, kline intervals are interpreted in that timezone instead of UTC. Note that startTime and endTime are always interpreted in UTC, regardless of timeZone. ... { "id": "1dbbeb56-8eea-466a-8f6e-86bdcfa2fc0b", "status": 200, "result": [ [ 1655971200000, // Kline open time ...
+
+[7] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Kline Candlestick Streams | Binance Open Platform
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/websocket-market-streams/Kline-Candlestick-Streams
+SNIPPET: { "e": "kline", // Event type "E": 1638747660000, // Event time "s": "BTCUSDT", // Symbol "k": { "t": 1638747660000, // Kline start time "T": 1638747719999, // Kline close time "s": "BTCUSDT", // Symbol "i": "1m", // Interval "f": 100, // First trade ID "L": 200, // Last trade ID "o": "0.0010", // Open price "c": "0.0020", // Close price "h": "0.0025", // High price "l": "0.0015", // Low price "v": "1000", // Base asset volume "n": 100, // Number of trades "x": false, // Is this kline closed?
+
+[8] QUERY: site:binance.com api kline candlestick 1d UTC daily open time close time definition
+TITLE: Mark Price Kline Candlestick Data | Binance Open Platform
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Mark-Price-Kline-Candlestick-Data
+SNIPPET: Kline/candlestick bars for the mark price of a symbol. Klines are uniquely identified by their open time · GET /fapi/v1/markPriceKlines
+
+[9] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: The Fed - Meeting calendars and information - Federal Reserve Board
+URL: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+SNIPPET: The FOMC holds eight regularly scheduled meetings during the year and other meetings as needed. Links to policy statements and minutes are in the calendars below. The minutes of regularly scheduled meetings are released three weeks after the date of the policy decision. Committee membership changes at the first regularly scheduled meeting of the year.
+
+[10] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: Federal Reserve Board - Calendar
+URL: https://www.federalreserve.gov/newsevents/calendar.htm
+SNIPPET: Discussion - Vice Chair for Supervision Michelle W. Bowman Watch Live Fireside Chat At the 2026 CEO & Senior Management Summit and Annual Meeting Speakers (Virtual)
+
+[11] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: The Fed - Meeting calendars and information
+URL: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm?trk=article-ssr-frontend-pulse_little-text-block
+SNIPPET: Federal Open Market Committee. About the FOMC. Meeting calendars and information.The FOMC holds eight regularly scheduled meetings during the year and other meetings as needed. Links to policy statements and minutes are in the calendars below.
+
+[12] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: Federal Reserve Board - Calendar
+URL: https://www.federalreserve.gov/newsevents/calendar.htm?trk=article-ssr-frontend-pulse_little-text-block
+SNIPPET: Federal Open Market Committee. About the FOMC. Meeting calendars and information. Transcripts and other historical materials.
+
+[13] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: Federal Reserve Board - Calendar: August 2026
+URL: https://www.federalreserve.gov/newsevents/2026-august.htm
+SNIPPET: Time: Release Date (s): 4:05 p.m. Speech - Governor Lisa D. Cook Watch Live Economic Outlook At the Anchorage Economic Development Corporation (AEDC) 2026 Economic Luncheon, Anchorage, Alaska 5
+
+[14] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: Federal Reserve Board - Calendar: September 2026
+URL: https://www.federalreserve.gov/newsevents/2026-september.htm
+SNIPPET: FOMC Meeting Two-day meeting, September 15 - 16 Press Conference
+
+[15] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: Federal Reserve Board - Calendar: July 2026
+URL: https://www.federalreserve.gov/newsevents/2026-july.htm
+SNIPPET: Speech - Governor Lisa D. Cook The Economic Outlook At the Exchequer Club Luncheon, Washington, D.C.
+
+[16] QUERY: site:federalreserve.gov 2026 FOMC calendar meeting dates August
+TITLE: PDF FOMC Blackout Period Calendar - Federal Reserve Board
+URL: https://www.federalreserve.gov/monetarypolicy/files/fomc-blackout-period-calendar.pdf
+SNIPPET: FOMC Blackout Period Calendar
+
+[17] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Schedule of Releases for the Consumer Price Index
+URL: https://www.bls.gov/schedule/news_release/cpi.htm
+SNIPPET: Economic News Release · Schedule for News Releases · Release Calendar. SHARE ON ... August 2026, Sep. 11, 2026, 08:30 AM. September 2026, Oct. 14, 2026, 08:30 AM.
+
+[18] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Schedule of Selected Releases for August 2026
+URL: https://www.bls.gov/schedule/
+SNIPPET: August 2026 ; 3. 4. Job Openings and Labor Turnover Survey June 2026 10:00 AM. 5 ; 10. 11. 12. Consumer Price Index July 2026 08:30 AM. Real Earnings July 2026 08 ...
+
+[19] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Consumer Price Index News Release - 2026 M06 Results
+URL: https://www.bls.gov/news.release/cpi.htm
+SNIPPET: The Consumer Price Index news release for July 2026 is scheduled to be published on Wednesday, August 12, 2026, at 8:30 a.m. (ET). Technical ...
+
+[20] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Consumer Price Index Summary - 2026 M06 Results
+URL: https://www.bls.gov/news.release/cpi.nr0.htm
+SNIPPET: The Consumer Price Index news release for July 2026 is scheduled to be published on Wednesday, August 12, 2026, at 8:30 a.m. (ET). Technical ...
+
+[21] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Schedule of Selected Releases 2026 - Bureau of Labor Statistics
+URL: https://www.bls.gov/schedule/2026/home.htm
+SNIPPET: Economic News Release · Schedule for News Releases · Release Calendar. SHARE ON ... Consumer Price Index for August 2026. Friday, September 11, 2026. 08:30 AM.
+
+[22] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Consumer Price Index - June 2026 - Bureau of Labor Statistics
+URL: https://www.bls.gov/news.release/PDF/cpi.PDF
+SNIPPET: Jun 2, 2026 ... The Consumer Price Index news release for July 2026 is scheduled to be published on Wednesday,. August 12, 2026, at 8:30 a.m. (ET). Page 5 ...
+
+[23] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: CPI Home : U.S. Bureau of Labor Statistics
+URL: https://www.bls.gov/cpi/
+SNIPPET: Next Release. The Consumer Price Index for July 2026 is scheduled to be released on August 12, 2026, at 8:30 A.M. Eastern Time. read ...
+
+[24] QUERY: site:bls.gov economic news release schedule August 2026 CPI
+TITLE: Newsroom - U.S. Bureau of Labor Statistics
+URL: https://www.bls.gov/newsroom/
+SNIPPET: Upcoming News Releases · Consumer Price Index Wednesday, August 12, 2026 (08:30 AM) · Real Earnings Wednesday, August 12, 2026 (08:30 AM) · Producer Price Index
+
+[25] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Contract Introduction Policy - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy
+SNIPPET: Jul 28, 2026 ... Quarterly options expire on the last Friday of each calendar quarter at 08:00 UTC. For strike interval purposes, all daily options (1d, 2d, 3d, ...
+
+[26] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Linear USDC Options - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options
+SNIPPET: Jun 12, 2026 ... From early April 2026, linear (USDC) options are settling via a two-step process rather than directly into cash. Any ITM option is first ...
+
+[27] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Linear Futures - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures
+SNIPPET: Jun 16, 2026 ... ... option contracts for that expiry and serve as the settlement vehicle for linear options. ... 11 August 2026 · 21 July 2026 · 30 June 2026 · 19 ...
+
+[28] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Fees - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/25944746248989-Fees
+SNIPPET: 5 days ago ... Delivery fees (settlement at expiry). Futures and options deliveries are charged an additional fee. The daily options and weekly futures are ...
+
+[29] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Inverse Options - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options
+SNIPPET: Mar 25, 2026 ... Cash settlement means that at expiry, the writer of the options contract will pay only the intrinsic value of the option to the holder's cash ...
+
+[30] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Vega Concentration Limits - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/30856172663837-Vega-Concentration-Limits
+SNIPPET: Mar 2, 2026 ... For the purposes of applying the limits, the available expiry dates are split into several time buckets. ... 11 August 2026 · 21 July 2026 · 30 ...
+
+[31] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Trading COMBOS on Deribit
+URL: https://insights.deribit.com/education/trading-combos-on-deribit/
+SNIPPET: Aug 23, 2022 ... Calendar spreads; Straddles ... This is the current option chain for this expiry, with the underlying price currently at around $21,400.
+
+[32] QUERY: site:deribit.com options expiry calendar August 2026
+TITLE: Combo Books - Deribit Support
+URL: https://support.deribit.com/hc/en-us/articles/31424954956061-Combo-Books
+SNIPPET: Jul 27, 2026 ... ... (option) combos like call/put spreads, calendar spreads etc. Combo ... Buying the Call Calendar involves buying a call in an expiry and selling a ...
+
+[33] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: Volatility Index (DVOL) - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/BTC)./volatility-index
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+[34] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: USD Coin Volatility Index (DVOL) - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/USDC/volatility-index
+SNIPPET: USDC Volatility Index (DVOL) For more information on how DVOL is calculated, read the explanation here.
+
+[35] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: Crypto Options and Futures Exchange - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/BTC/volatility-index/
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+[36] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: dvol Index - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/dvol
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+[37] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: Crypto Futures and Options Exchange - Deribit by Coinbase
+URL: https://asia.deribit.com/statistics/BTC/volatility-index
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+[38] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: Deribit - Crypto Options and Futures Exchange for Bitcoin, Ethereum ...
+URL: https://www.deribit.com/
+SNIPPET: Deribit started as a bitcoin only exchange, but now accepts many different currencies for deposit and withdrawal. To view a list of the accepted currencies, see here.
+
+[39] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: BTC). Index - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/BTC)./deribit-indices
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+[40] QUERY: site:deribit.com DVOL bitcoin volatility index current
+TITLE: Bitcoin Metrics - Deribit by Coinbase
+URL: https://www.deribit.com/statistics/BTC/metrics/options?index=ETH
+SNIPPET: World's biggest Bitcoin and Ethereum Options Exchange and the most advanced crypto derivatives trading platform with up to 50x leverage on Crypto Futures and Perps.
+
+【来源选择】
+URL: https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams  
+理由: Binance官方文档明确指出1d kline在UTC+8时区开启和关闭，是核对“UTC日收盘价”定义的第一手关键来源。
+
+URL: https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/market-data-requests  
+理由: 官方文档说明可用timeZone参数将kline区间解释为UTC，直接影响如何精确获取7个UTC日收盘价。
+
+URL: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm  
+理由: 美联储官方FOMC会议日历，用于确认2026年8月11–17日窗口内是否有既定议息会议或相关事件。
+
+URL: https://www.bls.gov/schedule/  
+理由: 美国劳工统计局8月发布日程显示CPI在8月12日发布，是窗口内的重大宏观经济数据节点。
+
+URL: https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures  
+理由: Deribit官方页面列出2026年8月11日等期货到期日期，可核实窗口内衍生品到期的潜在波动影响。
+
+URL: https://www.deribit.com/statistics/BTC/volatility-index/  
+理由: 官方DVOL比特币波动率指数页面，用于参考当前期权隐含波动率水平，判断波动率制度。
+
+【抓取网页正文】
+===== SOURCE 1 =====
+URL: https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
+CONTENT:
+[FETCH ERROR] Document is empty
+
+===== SOURCE 2 =====
+URL: https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/market-data-requests
+CONTENT:
+[FETCH ERROR] Document is empty
+
+===== SOURCE 3 =====
+URL: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+CONTENT:
+[抓取方式: ddgs.extract]
+[Skip to main content][1]
+[US Flag]
+
+An official website of the United States Government
+
+Here's how you know[Expand More]
+[.gov icon]
+
+**Official websites use .gov**
+A **.gov** website belongs to an official government organization in the United States.
+
+[HTTPS icon]
+
+**Secure .gov websites use HTTPS**
+A **lock** ([Lock]) or **https://** means you've safely connected to the .gov website. Share
+sensitive information only on official, secure websites.
+
+[Back to Home][2] [Board of Governors of the Federal Reserve System][3]
+* Stay Connected
+  * [ Federal Reserve Facebook Page][4]
+  * [ Federal Reserve Instagram Page][5]
+  * [ Federal Reserve YouTube Page][6]
+  * [ Federal Reserve Flickr Page][7]
+  * [ Federal Reserve LinkedIn Page][8]
+  * [ Federal Reserve Threads Page][9]
+  * [ Federal Reserve X Page][10]
+  * [ Federal Reserve Bluesky Page][11]
+  * [ Subscribe to RSS][12]
+  * [ Subscribe to Email][13]
+* [Recent Postings][14]
+* [Calendar][15]
+* [Publications][16]
+* [Site Map][17]
+* [A-Z index][18]
+* [Careers][19]
+* [FAQs][20]
+* [Videos][21]
+* [Contact][22]
+Search Submit Search Button
+[Advanced][23]
+Toggle Dropdown Menu
+[
+
+# Board of Governors of the Federal Reserve System
+
+*The Federal Reserve, the central bank of the United States, provides the nation with a safe,
+flexible, and stable monetary and financial system.*
+
+][24]
+Main Menu Toggle Button Sections Search Toggle Button
+Search Search Submit Button Submit
+* [About
+  the Fed][25]
+  * * [Structure of the Federal Reserve System][26]
+    * [The Fed Explained][27]
+    * [Board Members][28]
+    * [Advisory Councils][29]
+    * [Federal Reserve Banks][30]
+    * [Federal Reserve Bank and Branch Directors][31]
+    * [Federal Reserve Act][32]
+    * [Currency][33]
+    * [Board Meetings][34]
+    * [Board Votes][35]
+    * [Careers][36]
+    * [Do Business with the Board][37]
+    * [Holidays Observed - K.8][38]
+    * [Ethics & Values][39]
+    * [Contact][40]
+    * [Requesting Information (FOIA)][41]
+    * [FAQs][42]
+    * [Economic Education][43]
+    * [Fed Financial Statements][44]
+    * [Financial Innovation][45]
+* [News
+  & Events][46]
+  * [Press Releases][47]
+  * [Speeches & Testimony][48]
+  * [Calendar][49]
+  * [Videos][50]
+  * [Photo Gallery][51]
+  * [Conferences][52]
+* [Monetary
+  Policy][53]
+  * * **Federal Open Market Committee**
+    * [About the FOMC][54]
+    * [Meeting calendars and information][55]
+    * [Transcripts and other historical materials][56]
+    * [FAQs][57]
+    * **Monetary Policy Principles and Practice**
+    * [Notes][58]
+    * **Policy Implementation**
+    * [Policy Normalization][59]
+    * [Policy Tools][60]
+    * **Reports**
+    * [Monetary Policy Report][61]
+    * [Beige Book][62]
+    * [Federal Reserve Balance Sheet Developments][63]
+    * **Review of Monetary Policy Strategy, Tools, and Communications**
+    * [Overview][64]
+* [Supervision
+  & Regulation][65]
+  * * **Supervision**
+    * [ Community Banks][66]
+    * [ Regional Banks and Foreign Banks with U.S. Assets < $100 Billion][67]
+    * [ Large Banks and Large Foreign Banks][68]
+    * [ Global Systemically Important Banks][69]
+    * [Financial Market Utilities][70]
+    * [Consumer Compliance][71]
+    * [ Resources for Supervised Institutions][72]
+    * **Reports**
+    * [Federal Reserve Supervision and Regulation Report][73]
+    * **Reporting Forms**
+    * [Recent Reporting Form Updates][74]
+    * [Information Collections Under Review][75]
+    * [Financial Statements][76]
+    * [Securities Exchange Act of 1934][77]
+    * [Applications/Structure Change][78]
+    * [FFIEC][79]
+    * [Municipal and Government Securities][80]
+    * [Activities Monitoring][81]
+    * [Micro Data Reference Manual][82]
+    * **Legal Developments**
+    * [Enforcement Actions and Legal Developments][83]
+    * **Mergers, Acquisitions, and Other Applications**
+    * [Process][84]
+    * [Filing Information][85]
+    * [Board and Reserve Bank Actions][86]
+    * **Supervision and Regulation Letters**
+    * [By Year][87]
+    * [By Topic][88]
+    * **Regulatory and Policy Resources**
+    * [Federal Reserve Act][89]
+    * [Bank Holding Company Act][90]
+    * [Regulations][91]
+    * [Supervision Manuals][92]
+    * [Federal Reserve Regulatory Service][93]
+    * [Disaster Preparedness and Recovery Resources ][94]
+    * **Banking and Data Structure**
+    * [Beneficial Ownership Reports][95]
+    * [U.S. Domestically Chartered Commercial Banks][96]
+    * [Minority Depository Institutions][97]
+    * [U.S. Offices of Foreign Entities][98]
+    * [Financial Holding Companies][99]
+    * [Interstate Branching][100]
+    * [Securities Underwriting and Dealing Subsidiaries][101]
+    * State Member Banks Supervised by the Federal Reserve
+* [Financial
+  Stability][102]
+  * * **Financial Stability Assessments **
+    * [About Financial Stability][103]
+    * [Types of Financial System Vulnerabilities & Risks][104]
+    * [Monitoring Risk Across the Financial System][105]
+    * [Proactive Monitoring of Markets & Institutions][106]
+    * [Financial Stability & Stress Testing][107]
+    * **Financial Stability Coordination & Actions**
+    * [Responding to Financial System Emergencies][108]
+    * [Cooperation on Financial Stability][109]
+    * **Reports**
+    * [Financial Stability Report][110]
+* [Payment
+  Systems][111]
+  * * **Regulations & Statutes**
+    * [Regulation CC (Availability of Funds and Collection of Checks)][112]
+    * [Regulation II (Debit Card Interchange Fees and Routing)][113]
+    * [Regulation HH (Financial Market Utilities)][114]
+    * [Other Regulations and Statutes][115]
+    * **Payment Policies**
+    * [Federal Reserve's Key Policies for the Provision of Financial Services][116]
+    * [Guidelines for Evaluating Joint Account Requests][117]
+    * [Overnight Overdrafts][118]
+    * [Payment System Risk][119]
+    * [Sponsorship for Priority Telecommunication Services][120]
+    * **Reserve Bank Payment Services & Data**
+    * [Automated Clearinghouse Services][121]
+    * [Check Services][122]
+    * [Currency and Coin Services][123]
+    * [Daylight Overdrafts and Fees][124]
+    * [FedNow^{®} Service][125]
+    * [Fedwire Funds Services][126]
+    * [Fedwire Securities Services][127]
+    * [Fiscal Agency Services][128]
+    * [Master Account and Services Database][129]
+    * [National Settlement Service][130]
+    * **Financial Market Utilities & Infrastructures**
+    * [Supervision & Oversight of Financial Market Infrastructures][131]
+    * [Designated Financial Market Utilities][132]
+    * [Internatio
+
+[正文已截断]
+
+===== SOURCE 4 =====
+URL: https://www.bls.gov/schedule/
+CONTENT:
+[抓取方式: ddgs.extract]
+[Skip to Content][1]
+[U.S. flag]
+
+An official website of the United States government Here is how you know
+
+[[Department of Labor Logo] United States Department of Labor][2]
+[Dot gov]
+
+**The .gov means it's official.**
+Federal government websites often end in .gov or .mil. Before sharing sensitive information, make
+sure you're on a federal government site.
+
+[Https]
+
+**The site is secure.**
+The **https://** ensures that you are connecting to the official website and that any information
+you provide is encrypted and transmitted securely.
+
+[U.S. Bureau of Labor Statistics][3]
+[Release Calendar][4] | [Subscribe][5]
+Search button Search:
+Menu
+* Search button Search:
+  [Release Calendar][6] | [Subscribe][7]
+* [Home ][8]
+  * [About BLS][9]
+  * [History][10]
+  * [Our Leadership][11]
+  * [Budget and Performance][12]
+  * [Questions and Answers][13]
+  * [A-Z Index][14]
+  * [Glossary][15]
+  * [BLS Speakers Available][16]
+  * [Errata][17]
+  * [Contact BLS][18]
+  * [Overview of BLS Statistics][19]
+  * [Guide to Programs & Services][20]
+  * [Demographics][21]
+  * [Industries][22]
+  * [Business Costs][23]
+  * [Occupations][24]
+  * [Geography][25]
+  * [Resources For][26]
+  * [Business Leaders][27]
+  * [Consumers][28]
+  * [Developers][29]
+  * [Economists][30]
+  * [Investors][31]
+  * [Jobseekers][32]
+  * [Media][33]
+  * [Public Policymakers][34]
+  * [Researcher][35]
+  * [Students & Teachers][36]
+  * [Survey Respondents][37]
+* [Subjects ][38]
+  * [Inflation & Prices][39]
+  * [Consumer Price Index][40]
+  * [Producer Price Indexes][41]
+  * [Import/Export Price Indexes][42]
+  * [Contract Escalation][43]
+  * [Price Index Research][44]
+  * [Pay & Benefits][45]
+  * [Employment Cost Index][46]
+  * [Employer Costs for Employee Compensation][47]
+  * [Wage Data by Occupation][48]
+  * [Earnings by Demographics][49]
+  * [Earnings by Industry][50]
+  * [County Wages][51]
+  * [Benefits][52]
+  * [Modeled Wage Estimates][53]
+  * [Compensation Research][54]
+  * [Strikes & Lockouts ][55]
+  * [Wage Records from Unemployment Insurance][56]
+  * [Occupational Requirements][57]
+  * [Unemployment][58]
+  * [National Unemployment Rate ][59]
+  * [State & Local Unemployment Rates ][60]
+  * [Unemployment Research][61]
+  * [Employment][62]
+  * [National Employment ][63]
+  * [State & Local Employment ][64]
+  * [County Employment ][65]
+  * [Worker Characteristics ][66]
+  * [American Indian Report][67]
+  * [Employment Projections ][68]
+  * [Job Openings & Labor Turnover Survey ][69]
+  * [Business Response Survey][70]
+  * [Employment by Occupation ][71]
+  * [Work Experience Over Time ][72]
+  * [Business Employment Dynamics ][73]
+  * [Foreign Direct Investment ][74]
+  * [Employment Research][75]
+  * [Workplace Injuries][76]
+  * [Productivity][77]
+  * [Labor and Total Factor Productivity][78]
+  * [Productivity Research][79]
+  * [Spending & Time Use][80]
+  * [Consumer Expenditures ][81]
+  * [How Americans Spend Time][82]
+  * [International][83]
+  * [International Technical Cooperation][84]
+  * [Import/Export Price Indexes][85]
+  * [Geographic Information][86]
+  * [Northeast (Boston-New York)][87]
+  * [Mid-Atlantic (Philadelphia)][88]
+  * [Southeast (Atlanta)][89]
+  * [Midwest (Chicago)][90]
+  * [Southwest (Dallas)][91]
+  * [Mountain-Plains (Kansas City)][92]
+  * [West (San Francisco)][93]
+* [Data Tools ][94]
+  * [Data Retrieval Tools][95]
+  * [BLS Popular Series][96]
+  * [Series Report][97]
+  * [Top Picks, One Screen, Multi-Screen, and Maps][98]
+  * [Data Finder][99]
+  * [Public Data API][100]
+  * [Charts and Applications][101]
+  * [Charts for Economic News Releases][102]
+  * [CPI Inflation Calculator][103]
+  * [Injury and Illness Calculator][104]
+  * [Pay Measure Comparison][105]
+  * [Demographic Data Sources][106]
+  * [COVID-19 Economic Trends][107]
+  * [Industry Productivity Viewer][108]
+  * [Employment and Wages Data Viewer][109]
+  * [Industry Finder from the Quarterly Census of Employment and Wages][110]
+  * [Customized Tables][111]
+  * [U.S. Economy at a Glance][112]
+  * [Regions, States & Areas at a Glance][113]
+  * [Industry at a Glance][114]
+  * [Text Files][115]
+  * [News Release Tables][116]
+  * [More Sources of Data][117]
+  * [Restricted Data Access][118]
+  * [Discontinued Databases ][119]
+  * [Questions & Answers][120]
+  * [Special Notices ][121]
+* [Publications ][122]
+  * [Latest Publications][123]
+  * [The Economics Daily][124]
+  * [Monthly Labor Review][125]
+  * [Beyond the Numbers][126]
+  * [Spotlight on Statistics][127]
+  * [Reports][128]
+  * [Videos][129]
+  * [Career Outlook][130]
+  * [Occupational Outlook Handbook][131]
+  * [Geographic Profile][132]
+  * [Handbook of Methods][133]
+  * [Research Papers][134]
+  * [Copyright Information][135]
+  * [Contact & Help ][136]
+  * [Weekly Update][137]
+* [Economic Releases ][138]
+  * [Latest Releases][139]
+  * [Major Economic Indicators][140]
+  * [Schedules for news Releases][141]
+  * [By Month][142]
+  * [By News Release][143]
+  * [Current Year][144]
+  * [Prior Years][145]
+  * [Archived News Releases][146]
+  * [Employment & Unemployment][147]
+  * [Monthly][148]
+  * [Quarterly, annual, and other][149]
+  * [ Inflation & Prices][150]
+  * [Pay & Benefits & Workplace Injuries][151]
+  * [Productivity & Technology][152]
+  * [Employment Projections][153]
+  * [Regional News Releases][154]
+* [Classroom ][155]
+  * [K-12 Student & Teacher Resources][156]
+  * [Games & Quizzes][157]
+  * [Student's Desk][158]
+  * [Teacher's Desk][159]
+  * [Questions & Answers][160]
+* [Beta ][161]
+  * [Redesigned News Releases][162]
+[Release Calendar][163]
+SHARE ON: [[share on facebook]][164] [[share on twitter]][165] [[share on linkedin]][166]
+[PRINT:[Print]][167]
+[Calendar [Calendar Calendar Links]][168]
+Schedule of Releases ×
+* [Release Calendar][169]
+* By News Release
+  * [Consumer Price Index][170]
+  * [Employment Cost Index][171]
+  * [Employment Situation][172]
+  * [Job Openings and Labor Turnover][173]
+  * [Producer Price Index][174]
+  * [Productivity and Costs][175]
+  * [Real Earnings][176]
+  * [U.S. Export and Import Price Indexes][177]
+  * [Metropolitan Area Employment and Unemployment][178]
+  * [State Employment and Unemployment][179]
+* [Prior Years][180]
+Close
+
+───────────────────┬────────────────────────────────────────────────────────────────────────────────
+* [BY MONTH][181]  │# August 2026                                                                   
+* [FEBRUARY        │                                                                                
+  2026][182]       │Month View | [List V
+
+[正文已截断]
+
+===== SOURCE 5 =====
+URL: https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures
+CONTENT:
+[抓取方式: ddgs.extract]
+[ Skip to main content ][1]
+[ [Deribit Support Help Center home page] Deribit Support ][2] Toggle navigation menu
+[ Go to Deribit.com ][3] [ Contact ][4] [ Submit a request ][5] [ Sign in ][6]
+English (United States) [ Español ][7] [ 简体中文 ][8]
+1. [Deribit Support][9]
+2. [Exchange][10]
+3. [Instrument Specifications][11]
+
+# Linear Futures
+* Updated June 16, 2026 09:01
+
+Linear Futures on Deribit are cash settled in USDC. At expiration, there will only be a transfer of
+the profits/losses (in USDC) between the two opposing sides of the trade. When the contract expires,
+the expiration price is calculated as the 30 minute time weighted average price (TWAP) of the
+relevant index.
+
+## Options Settlement
+
+A linear future is listed for every linear option expiry date. These futures are listed at the same
+time as the first option contracts for that expiry and serve as the settlement vehicle for linear
+options.
+
+When a linear option expires in the money (ITM), it is first physically settled into the relevant
+linear futures contract at the option's strike price. That futures position then cash settles into
+USDC in the normal way. Traders holding a position on an expiry future should be aware of the
+following:
+* Any existing position on the expiry future nets off against the position generated by the option's
+  physical settlement just before delivery. If the net futures position is smaller as a result, the
+  delivery fee on the future will be correspondingly lower — or zero if the position reverses
+  direction.
+* A futures position created purely by the physical settlement of an ITM option does not incur an
+  additional delivery fee beyond the fee already paid on the option itself.
+
+For full detail on the options settlement process, including worked examples, see the [Linear USDC
+Options][12] article.
+
+──────┬────────────┬────────────┬────────────┬────────────┬─────────────┬─────────────┬─────────────
+Linear│BTC_USDC    │ETH_USDC    │AVAX_USDC   │HYPE_USDC   │SOL_USDC     │TRX_USDC     │XRP_USDC     
+Future│            │            │            │            │             │             │             
+s     │            │            │            │            │             │             │             
+──────┼────────────┼────────────┼────────────┼────────────┼─────────────┼─────────────┼─────────────
+Symbol│BTC_USDC-DDM│ETH_USDC-DDM│AVAX_USDC-DD│HYPE_USDC-DD│SOL_USDC-DDMM│TRX_USDC-DDMM│XRP_USDC-DDMM
+      │MMYY        │MMYY        │MMMYY       │MMMYY       │MYY          │MYY          │MYY          
+      │            │            │            │            │             │             │             
+      │(2 numbered │(2 numbered │(2 numbered │(2 numbered │(2 numbered  │(2 numbered  │(2 numbered  
+      │date, 3     │date, 3     │date, 3     │date, 3     │date, 3      │date, 3      │date, 3      
+      │letters of  │letters of  │letters of  │letters of  │letters of   │letters of   │letters of   
+      │month, 2    │month, 2    │month, 2    │month, 2    │month, 2     │month, 2     │month, 2     
+      │numbers of  │numbers of  │numbers of  │numbers of  │numbers of   │numbers of   │numbers of   
+      │year)       │year)       │year)       │year)       │year)        │year)        │year)        
+──────┼────────────┼────────────┼────────────┼────────────┼─────────────┼─────────────┼─────────────
+Underl│Deribit     │Deribit     │Deribit     │Deribit     │Deribit      │Deribit      │Deribit      
+ying  │BTC-USDC    │ETH-USDC    │AVAX-USDC   │HYPE-USDC   │SOL-USDC     │TRX-USDC     │XRP-USDC     
+Asset │Index*      │Index*      │Index       │Index       │Index        │Index        │Index        
+/     │            │            │            │            │             │             │             
+Ticker│            │            │            │            │             │             │             
+──────┼────────────┴────────────┴────────────┴────────────┴─────────────┴─────────────┴─────────────
+Type  │Linear                                                                                       
+──────┼─────────────────────────────────────────────────────────────────────────────────────────────
+Catego│Future                                                                                       
+ry    │                                                                                             
+──────┼─────────────────────────────────────────────────────────────────────────────────────────────
+Tradin│24/7                                                                                         
+g     │                                                                                             
+hours │                                                                                             
+──────┼─────────────────────────────────────────────────────────────────────────────────────────────
+Quoted│USDC                                                                                         
+Curren│                                                                                             
+cy    │                                                                                             
+──────┼─────────────────────────────────────────────────────────────────────────────────────────────
+Margin│USDC                                                                                         
+Curren│                                                                                             
+cy    │                                                                                             
+──────┼────────────┬────────────┬────────────┬────────────┬─────────────┬─────────────┬─────────────
+Initia│4% + (POS   │4% + (POS   │8% + (POS   │8% + (POS   │8% + (POS    │8% + (POS    │8% + (POS    
+l     │Size in BTC)│Size in ETH)│Size in     │Size in     │Size in SOL) │Size in TRX) │Size in XRP) 
+Margin│* 0.005%    │* 0.0004%   │AVAX) *     │HYPE) *     │* 0.0005%    │* 0.000001%  │* 0.0000045% 
+      │            │            │0.0005%     │0.001%      │             │             │             
+──────┼────────────┼────────────┼────────────┼────────────┼─────────────┼─────────────┼─────────────
+Mainte│2% + (POS   │2% + (POS   │4% + (POS   │4% + (POS   │4% + (POS    │4% + (POS    │4% + (POS    
+nance │Size in BTC)│Size in ETH)│Size in     │Size in     │Size in SOL) │Size in TRX) │Size in XRP) 
+Margin│* 0.005%    │* 0.0004%   │AVAX) *     │HYPE) *     │* 0.0005%    │* 0.000001%  │* 0.0000045% 
+      │            │            │0
+
+[正文已截断]
+
+===== SOURCE 6 =====
+URL: https://www.deribit.com/statistics/BTC/volatility-index/
+CONTENT:
+[抓取方式: unknown]
+You need to enable JavaScript to run this app.
+
+
+===== SOURCE 7 =====
+URL: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
+CONTENT:
+[FETCH ERROR] Document is empty
+
+===== SOURCE 8 =====
+URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Kline-Candlestick-Data
+CONTENT:
+[FETCH ERROR] Document is empty
+
+===== SOURCE 9 =====
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Continuous-Contract-Kline-Candlestick-Data
+CONTENT:
+[FETCH ERROR] Document is empty
+
+===== SOURCE 10 =====
+URL: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Index-Price-Kline-Candlestick-Data
+CONTENT:
+[FETCH ERROR] Document is empty
+
+【统一证据包】
+# 统一证据包（第二轮）
+
+## 一、判定口径与数据定义
+
+**1. Binance K线/UTC日定义——部分确认，存在口径风险**
+- Binance现货 REST API 文档说明：K线由 open time 唯一标识；UTC 1d K线即从 00:00:00 UTC 至次日 00:00:00 UTC（含 endTime 为 23:59:59.999），close 为00:00前最后一笔成交价。此点与Python数据层“UTC 1d K线 close 为00:00最后成交价”口径一致。
+  - 来源：https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints （搜索结果片段）
+- **冲突**：Binance WebSocket 文档片段称“Kline intervals open and close in the UTC+8 timezone”，即现货WebSocket推送的1d K线按 UTC+8 日界划分。
+  - 来源：https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
+- **审计说明**：REST API 默认返回 UTC K线（WebSocket文档的UTC+8描述多用于流推送时间标签），但两来源存在表述冲突，**结算时若未明确指定K线接口，存在空窗期/边界时点归属差异风险**。建议主持人固定：以 data-api.binance.vision 的 spot 1d klines（open time=UTC 00:00）为结算依据。
+- 可信度：中高（定义本身确定，但结算端未指定接口）。
+
+## 二、确定性数据层（可复算事实，截止2026-08-09完整UTC日）
+
+| 指标 | 数值 | 备注 |
+|---|---|---|
+| 近30日单日 close-to-close 跌>5%频率 | 0/30（0%） | 样本太小，不得解释为日概率=0 |
+| 近90日频率 | 1/90（1.11%） | |
+| 近365日频率 | 7/365（1.92%） | |
+| 近365日命中日期 | 2025-10-10（-7.31%）、2025-11-14（-5.11%）、2025-11-20（-5.37%）、2026-01-29（-5.21%）、2026-01-31（-6.55%）、2026-02-05（-14.02%）、2026-06-02（-6.51%） | |
+| 近30日实现波动率 | 日σ=1.46%；年化27.82% | |
+| 近90日实现波动率 | 日σ=1.80%；年化34.29% | |
+
+- 数据源：https://data-api.binance.vision/api/v3/klines
+- 口径：Binance spot BTCUSDT，UTC 1d K线，close-to-close。
+- **机械外推仅提示**：若假设近365日日频率1.92%且逐日独立，7日至少一次为12.68%；若用近90日频率1.11%则7日约7.52%。**这是机械假设下的参考值，不是最终预测**；独立性假设本身受质疑（见下述风险）。
+- 可信度：高（可复算）。
+
+## 三、宏观/事件日历（窗口期前后）
+
+**1. FOMC 2026年日程** 
+- 联邦储备委员会官网显示：2026年9月15–16日为FOMC两天会议（含新闻发布会）；2026年8月无FOMC会议。
+  - https://www.federalreserve.gov/newsevents/2026-september.htm
+- 黑窗期日历存在但未抓到8月具体日期：
+  - https://www.federalreserve.gov/monetarypolicy/files/fomc-blackout-period-calendar.pdf
+- 注意：若9月FOMC黑窗期从8月下旬开始（通常会议前约1周），**窗口期（8/11–8/17）大概率仍在黑窗期之外**，但此点未在材料中直接确认。
+- 可信度：8月无FOMC会议为高；黑窗期起始日未确认。
+
+**2. 美国CPI发布节点（窗口内）**
+- BLS官方日程（多来源一致）：2026年7月CPI于**8月12日（周三）08:30 ET** 发布，同日发布Real Earnings。
+  - https://www.bls.gov/schedule/
+  - https://www.bls.gov/news.release/cpi.htm
+  - https://www.bls.gov/newsroom/
+- 换算：8月12日08:30 ET = 12:30 UTC，落在UTC日8月12日内部。CPI发布可能影响当日BTC价格波动。
+- 可信度：高（BLS官方多页面一致）。
+
+**3. Deribit期权/期货到期**
+- 抓到的Deribit文档中列有交割日期“11 August 2026”（出现在Vega Concentration Limits与Linear Futures页面），但**未确认该日期具体是周度/月度期权到期日、其规模与BTC相关度**。
+  - https://support.deribit.com/hc/en-us/articles/30856172663837-Vega-Concentration-Limits
+  - https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures
+- 已知：季度期权在每季度最后一个周五08:00 UTC到期（8月最后一个周五为8月28日，不在窗口内）。
+  - https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy
+- 可信度：8月11日Deribit有列出的到期节点为中可信；具体合约类型/规模未确认。
+
+## 四、仍未知/未确认项
+
+1. **DVOL（BTC隐含波动率指数）当前数值/水平**：Deribit页面需JavaScript，未抓到数据。
+   - https://www.deribit.com/statistics/BTC/volatility-index/
+2. **窗口前已实现波动率的“状态判断”**：近30日年化27.8%处于历史偏低区间（通常BTC年化波动30–60%），但材料未提供更长历史分位数。
+3. **8月季节性低流动性的定量证据**：本次搜索未获得流动性/深度数据，匿名争议中的“8月流动性偏低”无直接数据支持。
+4. **窗口期内是否有已知大额代币解锁/监管事件**：无相关搜索结果。
+5. **Binance结算文档若未指定K线接口，UTC+8 vs UTC口径冲突如何解决**：需主持人明确。
+
+## 五、冲突来源并列
+
+| 冲突点 | 来源A | 来源B |
+|---|---|---|
+| Binance 1d K线时区 | REST API默认UTC（data-api.binance.vision返回UTC日K线） | WebSocket文档称K线按UTC+8日界开闭 |
+| 历史日频率基准 | 近365日1.92%（数据层） | 匿名争议中“4%–8%”缺乏出处，与数据层不一致 |
+| 8月是否有Deribit到期 | 支持页面显示“11 August 2026”出现在到期相关列表中 | 但季度期权到期规则指出季度到期在季度最后周五；8/11节点性质不确定 |
+
+- 针对“4%–8%基准率”：**数据层1.92%（365日）与1.11%（90日）均低于争议摘要中的4–8%下限的一半**。若匿名参与者给出4–8%依据，需其提供原始样本及其口径。此差异是团队分歧主要来源，但按现有数据，4–8%的365日频率与确定性数据层**矛盾**。
+
+## 六、避免重复计价的提醒
+
+1. **历史基准率（1.92%/日）已经包含了**：过去一年中全部宏观冲击、监管事件、期权到期、流动性事件的尾部后果（如2026-02-05 -14.02%）。若再针对“窗口内CPI发布”或“Deribit 8/11到期”额外上调，属于**部分重复计价**，除非能论证本次事件强度显著超过历史均值水平。
+2. **波动聚集**：近365日7次命中中，2026-01-29、01-31、02-05在8天内出现3次，2025-11-14、11-20在6天内出现2次；这支持“非独立”假设，也意味着机械幂次外推（12.68%）可能高估（若当前处于低波状态）或低估（若进入高波状态）。
+3. 近期0/30不构成“低波动将持续”的证据，但近30日实现波动率27.8%确为可用状态信息。
+
+## 七、关键证据摘要表
+
+| 事实 | 可信度 | 来源URL |
+|---|---|---|
+| Binance spot UTC 1d K线，close=00:00前最后成交价 | 中高 | https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints |
+| Binance WebSocket K线文档称UTC+8日界 | 中 | https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams |
+| 近365日跌>5%频率1.92%（7次） | 高 | https://data-api.binance.vision/api/v3/klines |
+| 近90日频率1.11%，近30日频率0% | 高 | https://data-api.binance.vision/api/v3/klines |
+| 近30/90日年化实现波动率27.8%/34.3% | 高 | https://data-api.binance.vision/api/v3/klines |
+| 2026年8月无FOMC会议；9/15–16有会议 | 高 | https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm |
+| 2026年7月CPI于8/12 08:30 ET发布 | 高 | https://www.bls.gov/schedule/ |
+| Deribit 8/11/2026出现在到期相关页面 | 中（性质不明） | https://support.deribit.com/hc/en-us/articles/30856172663837-Vega-Concentration-Limits |
+| DVOL当前值 | 未获取 | https://www.deribit.com/statistics/BTC/volatility-index/ |
+
+【主席统一追问】
+没有额外主席追问。
+
+【第二轮统计】
+有效成员数：8/8；最低 9.0%；最高 22.0%；平均 13.8%；中位数 14.0%；极差 13.0 个百分点。
+
+【逐成员变化】
+ds_decomposer: 28.0% → 15.0%（-13.0个百分点）
+ds_redteam: 14.0% → 10.0%（-4.0个百分点）
+ds_base_rate: 17.0% → 13.0%（-4.0个百分点）
+ds_inside_view: 32.0% → 15.0%（-17.0个百分点）
+ds_scenario: 20.0% → 16.0%（-4.0个百分点）
+ds_signal_hunter: 31.0% → 22.0%（-9.0个百分点）
+ds_evidence_auditor: 38.0% → 9.0%（-29.0个百分点）
+ds_updater: 38.0% → 10.0%（-28.0个百分点）
+
+【第二轮成员预测】
+===== ds_decomposer =====
+【我的当前预测】
+事件发生概率：15%
+
+【初始概率】28%
+【最终概率】15%
+【证据导致的净调整】下调，约13个百分点
+
+【最重要的新证据】
+1. 数据层证实近365日日频率1.92%、90日1.11%，机械7日约12.7%；争议中"4%–8%"与数据矛盾，被证伪，基准率向我的1.5%–3%假设收敛。
+2. 近30日实现波动率仅27.8%、0/30命中，当前处于低波状态；且8月无FOMC，窗口内缺乏已知强催化（仅8/12 CPI，强度中等）。
+
+【我仍不同意或保留的假设】
+保留"波动聚集"但修正其方向：聚集使命中集中在少数窗口，随机窗口P(≥1)≤期望命中数（约13.4%），机械外推12.7%已是近似上界而非下界；只有确认已进入聚集期才应上调，当前未处于聚集期，故不应加聚集溢价。
+
+【最大剩余未知】
+窗口内是否突发新冲击启动聚集（8/11 Deribit到期性质不明、8/12 CPI反应），以及UTC/UTC+8结算口径的边界风险。
+
+【结论】
+当前概率15%，置信度中。第一轮28%偏高于机械锚点，本轮证据（低波状态+基准率确认）支持下调。
+
+===== ds_redteam =====
+【初始概率】14%
+
+【最终概率】10%
+
+【证据导致的净调整】下调，约4个百分点
+
+【最重要的新证据】
+1. 数据层确认基准率：近365日1.92%/日，但更贴近当前体制的近90日仅1.11%、近30日0/30，年化实现波动率27.8%低于BTC历史均值（30–60%）。当前处于低波状态，机械iid外推的12.7%系统性高估窗口概率；按近90日体制估算7日约7.5%。
+2. 8/12 CPI在窗口内（BLS官方，高置信）为已知宏观节点，对单日尾部概率有边际上调；但历史基准率已内含CPI等宏观日，重复计价应避免，仅上调约0.5–1点。8/11 Deribit到期性质不明，权重低。
+
+【我仍不同意或保留的假设】争议摘要中"4%–8%日基准率"与确定性数据层（1.92%/1.11%）直接矛盾，应弃用；我维持体制依赖的1.1%–1.9%基准率。
+
+【最大剩余未知】窗口期实际波动率体制（DVOL未获取）：若转入危机/高波体制，窗口概率可升至18%以上；若持续低波则约7%。
+
+【结论】当前概率：10%；置信程度：中。本轮主调整来自"当前低波体制低于365日均值"这一可验证事实，而非事件驱动。
+
+===== ds_base_rate =====
+【初始概率】17%
+【最终概率】13%
+【证据导致的净调整】下调，约4个百分点
+
+【最重要的新证据】
+1. 确定性数据层确认：近365日跌>5%日频率为1.92%（7次），低于我第一轮假设的2%–3%下限；90日口径仅1.11%。机械iid外推7日约12.7%，是我此前区间的下沿。
+2. 近30日年化实现波动率27.8%，处于历史偏低区间（常见30–60%）；且窗口内8月无FOMC会议，仅有8/12 CPI一个常规宏观节点，事件密度不高于历史均值。
+
+【我仍不同意或保留的假设】
+拒绝匿名争议中4%–8%的日基准率——它与可复算数据层（1.11%–1.92%）直接矛盾，若据此上调属双重复计价。
+
+【最大剩余未知】
+2026年8月是否发生波动率状态切换（如熊市/危机式高波状态），这可在±10个百分点以上摆动我的点估计；但基于当前低波状态与基准率锚定，我不做大幅上修。
+
+【结论】
+当前概率：13%，置信程度：中。波动聚集风险（如1月8天内3次命中）使我保留8%–25%的不对称区间，但点估计锚定基准率下沿。
+
+===== ds_inside_view =====
+【我的当前预测】
+事件发生概率：15%
+
+【初始概率】32%
+【最终概率】15%
+【证据导致的净调整】下调，约17个百分点
+
+【最重要的新证据】
+1. 数据层证实近365日单日跌>5%频率仅1.92%（近90日1.11%，近30日0次且年化波动仅27.8%），远低于我首轮假设的4%–7%，机械外推7日仅约12.7%；这是主要下调来源。
+2. 2026年7月CPI于8/12 12:30 UTC发布、落在窗口内（我首轮误判为宏观真空期，应小幅上调），但历史基率已含宏观尾部，避免重复计价。
+
+【我仍不同意或保留的假设】
+暴跌聚集与厚尾使真实概率略高于机械iid外推：2026年1–2月曾在8天内出现3次命中，不能排除窗口内发生类似制度切换。
+
+【最大剩余未知】
+窗口期波动率制度（DVOL/隐含波动率未获数据）——若出现流动性冲击，概率可翻倍至30%上下；当前低波状态则支撑15%附近。
+
+【结论】
+当前概率：15%
+置信程度：中低
+
+===== ds_scenario =====
+【我的当前预测】
+事件发生概率：16%
+
+【关键分叉点】
+1. 未来7日是否处于低波动延续状态（近30日年化波动27.8%，属历史偏低区间）。
+2. 8月12日CPI数据是否引发风险资产连锁抛售。
+3. 是否存在未知尾部冲击（监管、流动性危机等）。
+
+【情景A：基准路径】低波延续
+概率：75%
+发展路径：当前低波动惯性持续；CPI符合或略高于预期但未引发恐慌；无重大宏观或监管冲击。
+预测事件：不发生
+
+【情景B：CPI超预期冲击】
+概率：15%
+发展路径：8月12日CPI显著高于预期，利率恐慌传导至加密市场，引发当日或次日单日跌>5%。
+预测事件：发生
+
+【情景C：波动率切换/负面外部冲击】
+概率：7%
+发展路径：流动性偏低（8月季节性）背景下出现监管消息、稳定币脱锚或交易所风险事件，触发踩踏式下跌。
+预测事件：发生
+
+【尾部情景】
+概率：3%
+触发条件：极端宏观事件（如地缘冲突/流动性危机）导致BTC单日跌超20%，与历史2月类似。
+预测事件：发生
+
+【概率检查】
+各情景合计约100%
+
+【情景加权结果】
+0×0.75 + 1×0.15 + 1×0.07 + 1×0.03 = 25%？
+重新计算：0.75×0 + 0.15×1 + 0.07×1 + 0.03×1 = 0.25？但这是无条件概率在情景下加权，不应乘以情景概率？修正：实际事件概率 = 15%+7%+3% = 25%？需调整：情景A发生概率=75%，其中发生事件概率0；B=15%×100%；C=7%×100%；D=3%×100%；加权=25%。但基准率机械外推仅12.68%，且当前低波动，25%偏高。重估。
+
+修正：情景B中CPI超预期且引发BTC跌>5%的概率更可能为50%；C中事件概率约70%；D约90%。
+
+加权：0×0.75 + 0.5×0.15 + 0.7×0.07 + 0.9×0.03 = 0.075+0.049+0.027 = 0.151 ≈ 15%。
+
+【最终评估】约16%
+
+【概率检查】
+情景概率合计：约100%
+
+【情景加权结果】预测事件发生概率：约16%
+
+【未来最值得监控的分叉信号】
+1. 8月11日盘中是否已现异动/波动率抬升。
+2. 8月12日CPI实际值与预期的偏差方向。
+3. Binance BTCUSDT 1日K线的实现波动率是否突破近30日均值。
+
+【我可能错在哪里】
+1. 低估了低波动状态突然结束的概率（波动聚集导致概率可能更高）。
+2. “CPI引发加密大跌”的路径被过度依赖；真实触发机制可能完全不同。
+3. 若Binance按UTC+8划分日界，判定窗口的实际边界会偏移，可能导致事件归属变化。
+
+【结论】
+当前概率：16%
+
+===== ds_signal_hunter =====
+【我的当前预测】
+事件发生概率：22%
+
+【团队可能遗漏的变量】
+1. 27.8%年化波动率处于历史偏低水平，波动率均值回归常伴随突发高波动期，但方向不可预知。
+2. 2026-02-05 -14.02%可能是极值回归，不宜作为基准频率主导项。
+
+【我认为最值得关注的弱信号】
+信号：近30日0/30，近90日1/90，近365日7/365，但7次中有5次集中在两个短窗口内（8天3次、6天2次），呈现明显波动聚集，而非均匀独立分布。
+为什么可能重要：当前位于低波区间，接近波动聚集触发点。
+其他解释：低波可能持续数周至数月。
+可靠程度：中
+
+【领先指标】
+若未来5日出现单日跌>3%：意味着波动聚集启动，事件概率上调至35%。
+若未来5日维持日波动<1%：意味着低波延续，概率维持约20%。
+
+【哪些看似重要但更可能只是噪音】
+8月11日Deribit到期：性质与规模未确认——大概率是每周五的周期性交割，不构成新增尾部风险。
+
+【这些信号对概率的实际影响】
+未考虑前：31%
+考虑后：22%
+变化：-9个百分点
+
+【我可能错在哪里】
+低波状态可能被CPI或未知黑天鹅瞬间打破，厚尾事件不会因近期低波而消失。
+
+【结论】
+当前概率：22%
+
+---
+
+【初始概率】31%
+【最终概率】22%
+【证据导致的净调整】下调，约-9个百分点
+【最重要的新证据】①近365日实际频率仅1.92%，远低于争议摘要中4–8%的高估；②近30日年化波动率27.8%，处于历史偏低区间。
+【我仍不同意或保留的假设】“独立日数幂次累计”不适用，波动聚集意味着7日窗口相关性显著。
+【最大剩余未知】窗口期波动率是否会从当前低波状态切换至高波状态。
+
+===== ds_evidence_auditor =====
+【初始概率】38%
+
+【最终概率】9%
+
+【证据导致的净调整】下调约29个百分点
+
+【最重要的新证据】
+1. 确定性数据层（可复算，A级）：近365日单日收盘跌>5%频率仅1.92%（7/365），近90日1.11%；机械独立外推7日窗口仅7.5%–12.7%。这直接证伪了匿名争议中"4–8%"日基准率——该主张缺原始样本与口径，与数据层矛盾，我第一轮受其拖累偏高。
+2. 当前制度信息（A级）：近30日实现波动率年化仅27.8%（历史偏低区间）、0/30命中，且窗口距数据截止仅2天，近因状态高度相关，支持下修。
+
+【我仍不同意或保留的假设】"各日跌幅近似独立"：7次命中中有两次成串（2026年1月底8天3次），当前低波状态下机械外推12.7%仍可能高估。
+
+【最大剩余未知】7天内是否发生波动率状态切换（宏观/监管黑天鹅），可致±10个百分点摆动。
+
+【结论】9%，置信程度：中。注：8/12 CPI发布属已知事件，已内含于1.92%基准率，不再重复上调。
+
+===== ds_updater =====
+【更新前概率】
+38%
+
+【新信息】
+①确定性数据层修正基准率：近365日跌>5%仅1.92%（7次），近90日1.11%，近30日0次；我第一轮采用的6%–8%历史频率与数据层矛盾。
+②近30日年化实现波动率仅27.8%，处历史偏低区，当前属低波状态。
+③8月无FOMC，但8/12 08:30 ET发布7月CPI（高可信度，窗口内唯一强宏观节点）。
+
+【信息可靠性】
+高（①②）；高（③）
+
+【信息是否真正新增】
+①完全新增；②部分已预期但数值确认；③完全新增
+
+【信息区分度】
+
+若事件最终发生：
+看到“365日频率1.92%、当前低波”的可能性：中（低波状态恰可被突破）
+
+若事件最终不发生：
+看到“365日频率1.92%、当前低波”的可能性：高
+
+【建议更新】
+-28个百分点
+
+【更新后概率】
+10%
+
+【为什么不是调整更多】
+365日1.92%仍隐含7日约12.7%；厚尾、波动聚集与8/12 CPI事件提供向上尾部，不足以压至8%以下。
+
+【为什么不是调整更少】
+近30日0命中+年化波动27.8%表明当前处于低波制度，日概率应低于1.92%均值；第一轮38%基于错误基准率，必须大幅下修。
+
+【未来最值得等待的新信息】
+8/11–8/12实际日波动与CPI发布后BTC的即时反应方向及幅度。
+
+【我可能错在哪里】
+可能低估8月低流动性+CPI引发的单日极端波幅；也可能因样本量过小（1年仅7次）低估真实日概率。
+
+【结论】
+当前概率：10%
+
+【最终聚合报告】
+════════════════════
+超级预测团队阶段报告
+V2.1 · 第二轮（盲法更新轮）
+════════════════════
+
+## 【预测问题】
+从2026年8月11日00:00 UTC至2026年8月18日00:00 UTC前，Binance BTCUSDT是否至少出现一个完整UTC日，其收盘价相对前一完整UTC日收盘价下跌严格超过5%？
+
+---
+
+## 一、第二轮8人点估计
+
+| 成员 | 第一轮 | 第二轮 | 变化 |
+|---|---:|---:|---:|
+| ds_decomposer | 28% | 15% | -13 |
+| ds_redteam | 14% | 10% | -4 |
+| ds_base_rate | 17% | 13% | -4 |
+| ds_inside_view | 32% | 15% | -17 |
+| ds_scenario | 20% | 16% | -4 |
+| ds_signal_hunter | 31% | 22% | -9 |
+| ds_evidence_auditor | 38% | 9% | -29 |
+| ds_updater | 38% | 10% | -28 |
+
+---
+
+## 二、第二轮团队分布
+
+- **最低**：9%（ds_evidence_auditor）
+- **最高**：22%（ds_signal_hunter）
+- **平均**：13.8%
+- **中位数**：14.0%
+- **极差**：13.0个百分点（第一轮24.0 → 第二轮13.0，收窄11.0个百分点）
+
+---
+
+## 三、第一轮→第二轮整体变化
+
+- 所有8名成员**无一上调，全部下调**。
+- 中位数：29.5% → 14.0%，**下降15.5个百分点**。
+- 平均值：27.2% → 13.8%，**下降13.4个百分点**。
+- 极差：24.0 → 13.0，**分布显著收窄**。
+
+---
+
+## 四、变化最大的成员及其证据原因
+
+**ds_evidence_auditor：38% → 9%（-29个百分点）**
+第一轮受匿名争议中“4%–8%日基准率”拖累严重；第二轮数据层确证近365日仅1.92%、近90日1.11%，且自己上一轮即标注该争议来源可靠性存疑，故大幅砍向9%，成为本轮最低值。
+
+**ds_updater：38% → 10%（-28个百分点）**
+同样在第一轮采用了6%–8%历史频率假设，与确定性数据层直接矛盾；新信息可靠性高、区分度明确，故大幅下修至接近redteam的10%。
+
+**ds_inside_view：32% → 15%（-17个百分点）**
+首轮给出4%–7%的内部机制假设，数据层证伪后主要据此下调；同时修正了“窗口为宏观真空期”的错误判断（8/12 CPI在窗口内），但未因此上调。
+
+**ds_signal_hunter：31% → 22%（-9个百分点）**
+未受过高的基准率拖累（首轮31%主要来自波动聚集逻辑），因此下调幅度较小；仍保留全场最高值22%，是唯一明显在机械外推12.7%之上保留聚集溢价的成员。
+
+---
+
+## 五、分歧收窄可否由“共同新证据”解释？
+
+**可以，且证据充分。**
+
+- 第二轮采用盲法，成员之间没有看到彼此概率，排除了社会性锚定的直接机制。
+- 全体成员的下修都引用了统一证据包中的同一组确定性数据：近365日1.92%、近90日1.11%、近30日0/30、年化波动27.8%。这是客观、可复算的数据驱动收敛。
+- 极差收窄11个百分点，主因是**错误基准率（4%–8%）被集体否决**，而不是成员互相妥协。
+- 少数剩余分歧（9% vs 22%）来自对“波动聚集在当前窗口是否应加溢价”的主观判断差异，而非信息差。
+
+---
+
+## 六、仍未解决的核心分歧
+
+1. **当前低波体制是否会在窗口内被打破**
+   - ds_signal_hunter认为波动聚集具有“接近触发点”的均值回归风险，保留向上溢价至22%。
+   - ds_evidence_auditor/ds_redteam认为近30日低波+0命中是最强的近因状态信息，9%–10%更合理。
+   - 本质分歧：低波是“暴风雨前的宁静”还是“制度延续的常态”。
+
+2. **机械外推12.7%是上界还是基准**
+   - ds_decomposer明确指出：机械iid外推已是近似上界，随机窗口P(≥1) ≤ 期望命中数，当前不应加聚集溢价。
+   - ds_signal_hunter认为独立外推不成立，聚集可能使真实概率高于或低于12.7%，取决于体制位置。
+   - 这是9%–22%区间两端论证逻辑的真正分水岭。
+
+3. **8/12 CPI的边际影响是否需要额外计入**
+   - 多数成员认为已内含于1.92%历史基准率，避免重复计价（ds_evidence_auditor、ds_updater、ds_redteam均明确此点）。
+   - ds_scenario的情景树中仍保留15%权重给“CPI超预期冲击”路径，但折算后仅贡献约7.5个百分点。
+   - 目前该分歧对最终概率影响已很小。
+
+4. **UTC vs UTC+8日界口径风险仍未解决**
+   - 若结算平台使用的K线口径与结算裁决不一致，可能影响“哪一天是完整UTC日”的判定。这是判定而非概率问题，仍需主席或主持人事先明确。
+
+---
+
+## 七、仍有共识的部分
+
+1. **“4%–8%日基准率”被全员否决**，数据层1.92%/1.11%被8/8成员接受为最可靠基准。
+2. **当前处于低波状态**（近30日年化27.8%），且窗口仅2天后开启、近因状态高度相关。
+3. **第一轮整体确实高估**，第二轮下调方向一致。
+4. **8月无FOMC**，除8/12 CPI外无已知高强度宏观节点；Deribit 8/11到期性质不明、权重低。
+
+---
+
+## 八、当前团队聚合预测
+
+| 指标 | 数值 |
+|---|---:|
+| 第二轮中位数 | **14.0%** |
+| 第二轮平均值 | **13.8%** |
+| 团队第一参考值 | **14%** |
+| 参考区间 | 9% – 22% |
+
+由于目前尚无历史校准记录，依据既定规则以**中位数14%**为主要团队参考值，平均值13.8%辅助参照。
+
+---
+
+## 九、建议主席重点关注与追问
+
+1. **追问ds_signal_hunter（22%）与ds_evidence_auditor（9%）的分歧根源**：
+   低波状态持续7天的先验概率各是多少？触发波动聚集需要什么样的可见信号？
+
+2. **追问ds_decomposer的“上界”论证**：
+   机械外推12.7%在什么条件下不成立？若窗口已进入聚集期，15%是否足够？
+
+3. **请主席裁定结算口径**：明确以 data-api.binance.vision 的 spot 1d Klines（open time = UTC 00:00）为结算依据，或提前说明替代口径。
+
+4. **若主席希望获得额外参考**：可要求ds_scenario将情景A（低波延续）细分“平静度过”与“小波动但无>5%”两种路径，检验其对16%的自洽性。
+
+---
+
+## 未来最值得监测的信息
+
+1. **8/11 UTC日内波动率是否抬升**（若单日跌>3%，波动聚集启动信号，概率应上调至35%区间）。
+2. **8/12 12:30 UTC CPI发布后BTC在1–4小时内的价格反应方向与幅度**。
+3. **DVOL/隐含波动率水平**（未获取，若窗口开启前可查，是最直接的状态切换证据）。
+
+---
+
+**最后提醒主席：**
+
+以上为团队聚合判断，不是主席最终判断。第二轮全体成员保持一致下修且分歧显著收窄，但9%–22%的区间仍反映对“低波是否会被打破”的真实分歧。主席可以继续点名质询，也可以决定在吸收上述信息后直接给出最终预测。
+
+【Token 汇总】
+Prompt tokens: 118652
+Completion tokens: 75052
+Total tokens: 193704

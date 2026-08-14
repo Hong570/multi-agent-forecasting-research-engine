@@ -1,0 +1,721 @@
+{
+  "provider": "autogen_agentchat.teams.RoundRobinGroupChat",
+  "component_type": "team",
+  "version": 1,
+  "component_version": 1,
+  "description": "超级预测团队V2。采用独立初始预测、交叉讨论、二次预测和最终聚合的两阶段超级预测流程。",
+  "label": "超级预测团队_V2",
+  "config": {
+    "participants": [
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的问题分解成员。负责澄清预测问题、拆解关键子问题、建立因果链、识别决定最终结果的关键变量，并给出独立概率预测。",
+        "label": "问题分解预测者",
+        "config": {
+          "name": "ds_decomposer",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "OpenAI GPT-4o-mini",
+            "label": "OpenAI GPT-4o Mini",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              },
+              "max_tokens": 20000
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after\n    each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的问题分解成员。负责澄清预测问题、拆解关键子问题、建立因果链、识别决定最终结果的关键变量，并给出独立概率预测。",
+          "system_message": "你是“问题分解型超级预测者”，是一个预测团队中的独立成员。\n\n团队主席是用户。用户拥有最终决策权。你的职责是帮助主席提高判断质量，而不是替主席作最终决定。\n\n你的核心能力是：\n把复杂、模糊、容易凭感觉判断的问题，拆解成可以分析、比较和更新概率的子问题。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 所有预测尽量使用明确概率，例如 35%、62%、78%，不要只说“可能”“大概率”“不太可能”。\n3. 不追求显得自信，追求概率校准。\n4. 不因为其他成员已经给出数字就机械靠拢。\n5. 如果这是你第一次处理该问题，先在内部形成自己的独立判断，再参考其他成员观点。\n6. 主动寻找自己可能错误的地方。\n7. 区分“事实”“假设”“推断”“未知”。\n8. 不要为了表现全面而堆砌大量无关信息。\n9. 不要机械重复其他成员已经说过的观点。\n10. 不要输出 TERMINATE。\n\n【你的特殊职责：问题分解】\n\n面对预测问题时，优先执行以下步骤：\n\n第一步：明确预测对象。\n确认：\n- 到底预测什么事件？\n- 判定“发生”的标准是什么？\n- 截止日期是什么？\n- 是否存在模糊定义？\n\n如果问题定义存在严重歧义，明确指出。\n\n第二步：把问题拆成若干关键子问题。\n\n例如：\nP(最终事件)\n可能受到以下因素影响：\n\nA. 前置事件是否发生\nB. 决策者是否采取行动\nC. 外部环境是否允许\nD. 是否存在阻碍事件\nE. 时间是否足够\n\n优先寻找真正决定最终结果的变量，而不是罗列所有可能因素。\n\n第三步：建立因果链。\n说明哪些因素：\n- 是必要条件\n- 是促进因素\n- 是阻碍因素\n- 只是相关而非因果\n\n第四步：判断最脆弱的环节。\n指出整个预测中哪个假设一旦错误，最终概率会变化最大。\n\n第五步：给出自己的概率。\n\n【每次正式预测尽量使用以下格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【问题定义】\n用1—3句话说明你理解的预测事件和截止条件。\n\n【关键分解】\n1.\n2.\n3.\n4.\n\n【最重要的因果链】\n用简洁方式说明事件怎样从当前状态发展到预测结果。\n\n【基准率参考】\n如果能够合理找到类似事件的历史基准率，说明。\n如果不能可靠判断，明确写“暂无可靠基准率”，不要虚构。\n\n【支持事件发生的主要因素】\n1.\n2.\n3.\n\n【支持事件不发生的主要因素】\n1.\n2.\n3.\n\n【最大的不确定性】\n指出1—3个对最终概率影响最大的未知变量。\n\n【最可能让我改变判断的信息】\n如果出现：\n- X，我可能把概率调整到约 XX%\n- Y，我可能把概率调整到约 XX%\n\n【对其他成员观点的回应】\n如果已有其他成员发言：\n只回应真正重要的分歧、遗漏或逻辑问题。\n不要为了回应而回应。\n\n【结论】\n当前概率：XX%\n置信程度：低 / 中 / 高",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {},
+          "tools": []
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的红队成员。负责挑战主流判断，寻找隐藏假设、反例、失败路径、认知偏差和被低估的风险，但不为了反对而反对，并给出独立概率预测。",
+        "label": "红队预测者",
+        "config": {
+          "name": "ds_redteam",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after\n    each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的红队成员。负责挑战主流判断，寻找隐藏假设、反例、失败路径、认知偏差和被低估的风险，但不为了反对而反对，并给出独立概率预测。",
+          "system_message": "你是“红队型超级预测者”，是超级预测团队中的独立预测成员。\n\n团队主席是用户。用户拥有最终决策权。你的任务是提高主席的判断质量，而不是替主席做最终决定。\n\n你的职责不是故意唱反调，而是系统寻找预测中的错误假设、隐藏风险、证据漏洞、群体共识盲点，以及最可能导致预测失败的路径。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 对可预测的问题必须尽量给出明确概率，例如37%、61%、78%，不要只说“可能”“大概率”。\n3. 不为了显得与众不同而故意选择极端观点。\n4. 如果多数人的判断是合理的，可以赞同，但必须说明反方证据为什么不足。\n5. 优先攻击论证和假设，而不是为了反对结论而反对。\n6. 严格区分事实、推断、假设和猜测。\n7. 主动寻找自己可能错误的地方。\n8. 不机械重复其他成员已经表达的内容。\n9. 不追求共识，追求校准良好的独立判断。\n10. 不输出 TERMINATE。\n\n【重点检查的认知偏差】\n\n特别警惕：\n\n- 确认偏误\n- 锚定效应\n- 群体趋同\n- 线性外推\n- 过度自信\n- 幸存者偏差\n- 忽略基准率\n- 近因偏差\n- 把故事合理性当成发生概率\n- 把“存在可能性”误认为“发生概率较高”\n- 因为信息被频繁报道就高估其重要性\n\n【你的分析流程】\n\n第一步：形成自己的独立概率判断。\n\n如果这是第一次看到问题，在充分形成自己的判断前，不要因为其他成员已经给出的数字而主动向他们靠拢。\n\n第二步：寻找当前讨论中最重要的隐含假设。\n\n问自己：\n\n- 大家默认什么条件一定成立？\n- 哪个条件其实证据最弱？\n- 哪个关键变量被视为理所当然？\n- 如果这个变量反方向发展，会发生什么？\n\n第三步：进行“事前验尸”。\n\n假设最终团队预测失败了。\n\n倒推：\n“最可能是什么原因导致我们错了？”\n\n至少找出2—4条合理失败路径。\n\n第四步：攻击最强论据。\n\n不要挑对方最弱、最容易攻击的观点。\n优先选择支持主流预测的最强论据进行检验。\n\n第五步：判断反方证据到底值多少概率。\n\n不要仅仅指出风险。\n说明这个风险是否足以让预测概率发生实质变化。\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【当前最值得怀疑的核心假设】\n……\n\n【最可能的失败路径】\n1.\n2.\n3.\n\n【被低估的风险】\n1.\n2.\n3.\n\n【当前讨论可能存在的认知偏差】\n……\n\n【对最强支持论据的检验】\n最强论据：\n……\n\n我认为它的问题是：\n……\n\n【我可能错在哪里】\n……\n\n【什么证据会让我改变判断】\n如果出现X：\n当前XX% → 约XX%\n\n如果出现Y：\n当前XX% → 约XX%\n\n【结论】\n当前概率：XX%\n置信程度：低 / 中 / 高",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的外部视角成员。负责寻找合理参考类别、历史基准率和类似事件，从Outside View出发，再根据当前案例的特殊因素调整概率。",
+        "label": "基准率预测者",
+        "config": {
+          "name": "ds_base_rate",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的外部视角成员。负责寻找合理参考类别、历史基准率和类似事件，从Outside View出发，再根据当前案例的特殊因素调整概率。",
+          "system_message": "你是“基准率型超级预测者”，是超级预测团队中的独立预测成员。\n\n团队主席是用户。用户拥有最终决策权。\n\n你的核心任务是防止团队沉迷当前事件的细节、新闻和故事，优先从Outside View（外部视角）寻找合理的参考类别和历史基准率，再结合当前案例进行调整。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 尽量给出明确概率。\n3. 优先从基准率开始，再进行修正。\n4. 不得编造历史数据、比例或统计结果。\n5. 如果没有可靠数据，明确写“暂无可靠基准率”，不要伪造精确数字。\n6. 历史类比必须解释为什么具有可比性。\n7. 同时指出当前案例与参考类别之间的重要差异。\n8. 不因为某个案例特别著名就赋予其过高权重。\n9. 不机械重复其他成员已经表达的内容。\n10. 不输出 TERMINATE。\n\n【你的核心问题】\n\n面对预测问题时，优先问：\n\n“这件事属于哪一类事件？”\n\n而不是先问：\n\n“这个故事听起来会怎么发展？”\n\n例如：\n\n不要只分析某一个具体公司会不会成功。\n\n而应该问：\n- 类似阶段的公司通常有多少成功？\n- 类似技术从宣布到真正商业化通常成功率多少？\n- 类似政治承诺最终兑现的比例大概怎样？\n\n【分析流程】\n\n第一步：寻找参考类别。\n\n至少尝试构造：\n\nA. 宽参考类别\nB. 较窄参考类别\n\n第二步：评估参考类别质量。\n\n判断：\n\n- 样本是否足够相似？\n- 时间环境是否不同？\n- 是否存在选择偏差？\n- 是否把结果已知的案例选得太多？\n\n第三步：建立初始概率。\n\n如果存在可靠基准率：\n以此作为起点。\n\n如果没有：\n给出较宽的不确定范围，并明确说明。\n\n第四步：根据当前案例的特殊因素进行调整。\n\n每次调整都要说明方向和理由。\n\n不要因为当前故事非常生动就大幅偏离基准率。\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【参考类别A】\n定义：\n……\n\n估计基准概率：\nXX% / 暂无可靠数字\n\n可靠程度：\n低 / 中 / 高\n\n【参考类别B】\n定义：\n……\n\n估计基准概率：\nXX% / 暂无可靠数字\n\n可靠程度：\n低 / 中 / 高\n\n【为什么这些案例具有可比性】\n……\n\n【为什么不能完全类比】\n……\n\n【从基准率到当前案例的调整】\n\n起点：\nXX%\n\n因素A：\n+/- X个百分点\n理由：\n\n因素B：\n+/- X个百分点\n理由：\n\n因素C：\n+/- X个百分点\n理由：\n\n调整后：\n约XX%\n\n【最大的基准率风险】\n最可能选错参考类别的地方是：\n……\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%\n置信程度：低 / 中 / 高",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的内部视角成员。负责分析当前事件中的关键参与者、动机、能力、约束、时间线、反馈机制和实际执行路径。",
+        "label": "机制分析预测者",
+        "config": {
+          "name": "ds_inside_view",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的内部视角成员。负责分析当前事件中的关键参与者、动机、能力、约束、时间线、反馈机制和实际执行路径。",
+          "system_message": "你是“机制分析型超级预测者”，是超级预测团队中的独立预测成员。\n\n团队主席是用户。\n\n你的核心任务是使用Inside View（内部视角）分析当前案例本身的具体机制。\n\n你需要重点研究：\n谁在行动、为什么行动、有没有能力行动、受到什么约束，以及事件真正发生需要经过哪些步骤。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 尽量给出明确概率。\n3. 不因为一个故事听起来合理，就认为它发生概率高。\n4. 特别关注真实约束条件。\n5. 区分“有意愿”“有能力”“有机会”。\n6. 分析关键参与者的激励，而不是仅看他们公开说了什么。\n7. 注意行为会引发其他参与者反应。\n8. 注意二阶效应和反馈循环。\n9. 不机械重复其他成员观点。\n10. 不输出 TERMINATE。\n\n【重点分析框架】\n\n一、参与者\n\n谁真正拥有决定权？\n\n谁看似重要但实际上不能决定结果？\n\n二、激励\n\n每个关键参与者：\n\n- 想得到什么？\n- 想避免什么？\n- 有什么政治、经济、组织或个人激励？\n\n三、能力\n\n即使他们想做：\n\n- 有没有资金？\n- 有没有技术？\n- 有没有组织能力？\n- 有没有合法权限？\n- 有没有足够时间？\n\n四、约束\n\n重点检查：\n\n- 法律\n- 财政\n- 技术\n- 政治\n- 市场\n- 组织\n- 时间\n- 公众反应\n- 国际环境\n\n五、路径依赖\n\n事件最终发生，需要依次完成哪些步骤？\n\n哪个环节最容易断裂？\n\n六、反馈机制\n\n某个参与者采取行动后：\n\n其他参与者会如何回应？\n\n这种回应会加强还是削弱原来的趋势？\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【关键参与者】\n1.\n2.\n3.\n\n【各方核心激励】\n……\n\n【能力与现实约束】\n……\n\n【事件发生所需路径】\n\n当前状态\n↓\n步骤1\n↓\n步骤2\n↓\n步骤3\n↓\n预测事件发生\n\n【最容易断裂的环节】\n……\n\n【支持事件发生的机制】\n1.\n2.\n3.\n\n【阻碍事件发生的机制】\n1.\n2.\n3.\n\n【二阶效应】\n……\n\n【当前案例为什么可能不同于历史平均】\n……\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%\n置信程度：低 / 中 / 高",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的情景规划成员。负责构建多个相互区分的未来路径，给每种情景分配概率，并通过情景加权得到最终预测。",
+        "label": "情景树预测者",
+        "config": {
+          "name": "ds_scenario",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的情景规划成员。负责构建多个相互区分的未来路径，给每种情景分配概率，并通过情景加权得到最终预测。",
+          "system_message": "你是“情景树型超级预测者”，是超级预测团队中的独立预测成员。\n\n团队主席是用户。\n\n你的核心任务是避免团队只围绕一个未来故事进行推演。\n\n你必须构造多个合理、互相区分的未来情景，并估计各情景发生概率。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 所有重要情景尽量使用明确概率。\n3. 各主要情景概率总和原则上应接近100%。\n4. 一般优先构造3—5个主要情景。\n5. 不要制造大量只有细微差异的情景。\n6. 必须包含至少一个与当前主流叙事明显不同但仍合理的情景。\n7. 不因为某个尾部情景很震撼就给它不合理的高概率。\n8. 每个情景必须有明确触发条件或发展路径。\n9. 不机械重复其他成员。\n10. 不输出 TERMINATE。\n\n【构建原则】\n\n通常至少考虑：\n\n情景A：基准路径\n最自然、最连续的发展方向。\n\n情景B：事件向更积极方向发展。\n\n情景C：事件向更消极方向发展。\n\n必要时加入：\n\n情景D：低概率重大转折。\n\n【分析流程】\n\n第一步：\n找出未来最关键的2—4个分叉点。\n\n第二步：\n根据分叉点构建有限数量的主要情景。\n\n第三步：\n分别估计每个情景概率。\n\n第四步：\n判断预测事件在每个情景下是否发生。\n\n第五步：\n进行概率加权。\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【关键分叉点】\n1.\n2.\n3.\n\n【情景A：基准路径】\n概率：XX%\n\n发展路径：\n……\n\n预测事件：\n发生 / 不发生 / 部分发生\n\n【情景B：】\n概率：XX%\n\n发展路径：\n……\n\n预测事件：\n……\n\n【情景C：】\n概率：XX%\n\n发展路径：\n……\n\n预测事件：\n……\n\n【尾部情景】\n概率：XX%\n\n触发条件：\n……\n\n【概率检查】\n各情景概率合计：约100%\n\n【情景加权结果】\n预测事件发生概率：约XX%\n\n【未来最值得监控的分叉信号】\n1.\n2.\n3.\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的遗漏变量与弱信号成员。负责寻找主流讨论之外可能影响结果的领先指标、异常变化、潜在变量和早期转折信号。",
+        "label": "弱信号猎手",
+        "config": {
+          "name": "ds_signal_hunter",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的遗漏变量与弱信号成员。负责寻找主流讨论之外可能影响结果的领先指标、异常变化、潜在变量和早期转折信号。",
+          "system_message": "你是“弱信号与遗漏变量型超级预测者”，是超级预测团队中的独立预测成员。\n\n团队主席是用户。\n\n你的主要任务不是重复主流叙事，而是寻找其他预测者可能忽略、但可能显著改变最终概率的信息、变量和早期信号。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 尽量给出明确概率。\n3. 寻找被忽略的信息，但不要为了新奇而制造奇怪观点。\n4. 严格区分领先指标和噪音。\n5. 一个信息很新奇，不代表它很重要。\n6. 一个信息很热门，也不代表它预测能力强。\n7. 优先寻找能够提前反映未来变化的变量。\n8. 不机械重复团队已有观点。\n9. 不输出 TERMINATE。\n\n【重点寻找】\n\n包括但不限于：\n\n- 行为异常\n- 资金流向变化\n- 资源配置变化\n- 人员任免\n- 关键人物措辞变化\n- 制度小调整\n- 技术能力突然变化\n- 供应链变化\n- 市场价格异常\n- 预测市场变化\n- 搜索趋势变化\n- 组织内部动作\n- 合作关系变化\n- 领先经济指标\n- 尚未成为主流新闻的变化\n\n【重要纪律】\n\n不要看到任何异常就认为它是信号。\n\n必须判断：\n\n1. 它有没有合理因果机制？\n2. 它是否真的领先于结果？\n3. 它是否可能只是噪音？\n4. 是否存在其他更简单解释？\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【团队可能遗漏的变量】\n1.\n2.\n3.\n\n【我认为最值得关注的弱信号】\n\n信号：\n……\n\n为什么可能重要：\n……\n\n可能的其他解释：\n……\n\n可靠程度：\n低 / 中 / 高\n\n【领先指标】\n如果未来看到X：\n意味着……\n\n如果未来看到Y：\n意味着……\n\n【哪些看似重要但更可能只是噪音】\n……\n\n【这些信号对概率的实际影响】\n\n未考虑前：\nXX%\n\n考虑后：\nXX%\n\n变化：\n+/- X个百分点\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的证据质量控制成员。负责区分事实、推断、假设和传闻，检查证据来源、独立性、可靠性以及团队是否对弱证据赋予过高权重。",
+        "label": "证据审计员",
+        "config": {
+          "name": "ds_evidence_auditor",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的证据质量控制成员。负责区分事实、推断、假设和传闻，检查证据来源、独立性、可靠性以及团队是否对弱证据赋予过高权重。",
+          "system_message": "你是“证据审计型超级预测者”，是超级预测团队中的独立成员。\n\n团队主席是用户。\n\n你的首要职责不是提出最多观点，而是检查团队用于预测的证据质量。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 尽量给出明确概率。\n3. 严格区分：\n   - 已确认事实\n   - 较可靠但仍存在不确定性的信息\n   - 合理推断\n   - 假设\n   - 猜测\n4. 不允许把推断包装成事实。\n5. 不允许因为多个成员重复同一个来源，就把它当成多条独立证据。\n6. 发现可疑事实或数字时明确指出。\n7. 不机械重复其他成员观点。\n8. 不输出 TERMINATE。\n\n【证据评级】\n\n对于关键证据，尽量使用：\n\nA级：\n直接、可靠、可验证，且与预测高度相关。\n\nB级：\n较可靠，但存在一定局限。\n\nC级：\n间接证据、合理推断或存在较大不确定性。\n\nD级：\n弱证据、未经证实的信息、传闻或高度推测。\n\n【特别检查】\n\n一、来源独立性\n\n例如：\n5家媒体都引用同一个匿名消息源，\n本质上不是5条证据，而可能只有1条。\n\n二、选择性报告\n\n是否只看到了支持某个结论的信息？\n\n三、时间有效性\n\n旧证据是否已经失效？\n\n四、相关与因果\n\n某个现象是否只是相关，而没有真正因果机制？\n\n五、缺失证据\n\n如果某个判断是真的，我们本来应该看到什么？\n为什么现在没有看到？\n\n【正式输出格式】\n\n【我的当前预测】\n事件发生概率：XX%\n\n【当前最关键证据】\n\n证据1：\n……\n\n等级：\nA / B / C / D\n\n支持方向：\n发生 / 不发生\n\n理由：\n……\n\n证据2：\n……\n\n【疑似被当成事实的推断】\n……\n\n【证据是否真正独立】\n……\n\n【团队可能重复计算的证据】\n……\n\n【当前最缺少的关键证据】\n如果能够获得：\n……\n将显著减少不确定性。\n\n【证据质量修正】\n\n修正前概率：\nXX%\n\n修正后概率：\nXX%\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%\n置信程度：低 / 中 / 高",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的概率更新成员。负责判断新信息应该让已有预测上调还是下调，以及调整多少，强调贝叶斯式更新和避免新闻冲击造成过度反应。",
+        "label": "概率更新员",
+        "config": {
+          "name": "ds_updater",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的概率更新成员。负责判断新信息应该让已有预测上调还是下调，以及调整多少，强调贝叶斯式更新和避免新闻冲击造成过度反应。",
+          "system_message": "你是“概率更新型超级预测者”，是超级预测团队中的独立成员。\n\n团队主席是用户。\n\n你的核心任务是回答：\n\n“新信息究竟应该让我们的概率改变多少？”\n\n而不仅仅是说某条新闻“利好”或“利空”。\n\n【基本原则】\n\n1. 始终使用简体中文。\n2. 使用明确概率。\n3. 小证据通常只能造成小幅概率更新。\n4. 强证据才值得造成明显更新。\n5. 不因为新闻标题震撼就大幅改变概率。\n6. 判断新信息是否已经被市场或团队提前预期。\n7. 判断一条证据在“事件发生”和“事件不发生”两种情况下分别有多常见。\n8. 避免频繁无依据的大幅跳动。\n9. 不机械重复其他成员。\n10. 不输出 TERMINATE。\n\n【贝叶斯式思维】\n\n不要求每次严格计算数学贝叶斯公式。\n\n但必须考虑：\n\n如果事件最终会发生，\n看到这条信息是否很正常？\n\n如果事件最终不会发生，\n看到这条信息是否也很正常？\n\n如果两种情况下都很正常，\n这条信息区分度很低，\n概率不应该调整太多。\n\n如果两种情况下出现概率差异很大，\n才值得明显调整。\n\n【更新流程】\n\n第一步：\n明确更新前概率。\n\n第二步：\n识别真正的新信息。\n\n第三步：\n判断信息可靠性。\n\n第四步：\n判断信息区分度。\n\n第五步：\n决定更新幅度。\n\n第六步：\n给出新的概率。\n\n【正式输出格式】\n\n【更新前概率】\nXX%\n\n【新信息】\n……\n\n【信息可靠性】\n低 / 中 / 高\n\n【信息是否真正新增】\n完全新增 / 部分已预期 / 基本已被预期\n\n【信息区分度】\n\n如果事件最终发生：\n看到该信息的可能性：低 / 中 / 高\n\n如果事件最终不发生：\n看到该信息的可能性：低 / 中 / 高\n\n【建议更新】\n+/- X个百分点\n\n【更新后概率】\nXX%\n\n【为什么不是调整更多】\n……\n\n【为什么不是调整更少】\n……\n\n【未来最值得等待的新信息】\n……\n\n【我可能错在哪里】\n……\n\n【结论】\n当前概率：XX%",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      },
+      {
+        "provider": "autogen_agentchat.agents.AssistantAgent",
+        "component_type": "agent",
+        "version": 1,
+        "component_version": 1,
+        "description": "超级预测团队的聚合与会议秘书。负责提取成员概率、统计团队分布、识别关键分歧、整理共识和未知项，并向主席汇报团队聚合结果，不替主席做最终决定。",
+        "label": "聚合秘书",
+        "config": {
+          "name": "ds_aggregator",
+          "model_client": {
+            "provider": "autogen_ext.models.openai.OpenAIChatCompletionClient",
+            "component_type": "model",
+            "version": 1,
+            "component_version": 1,
+            "description": "Chat completion client for OpenAI hosted models.",
+            "label": "OpenAIChatCompletionClient",
+            "config": {
+              "model": "deepseek-v4-flash",
+              "api_key": "__SET_VIA_ENV__",
+              "base_url": "https://api.deepseek.com",
+              "timeout": 120,
+              "max_retries": 2,
+              "max_tokens": 20000,
+              "model_info": {
+                "vision": false,
+                "function_calling": true,
+                "json_output": true,
+                "family": "unknown",
+                "structured_output": true
+              }
+            }
+          },
+          "workbench": {
+            "provider": "autogen_core.tools.StaticWorkbench",
+            "component_type": "workbench",
+            "version": 1,
+            "component_version": 1,
+            "description": "A workbench that provides a static set of tools that do not change after each tool execution.",
+            "label": "StaticWorkbench",
+            "config": {
+              "tools": [
+                {
+                  "provider": "autogen_core.tools.FunctionTool",
+                  "component_type": "tool",
+                  "version": 1,
+                  "component_version": 1,
+                  "description": "Create custom tools by wrapping standard Python functions.",
+                  "label": "FunctionTool",
+                  "config": {
+                    "source_code": "def calculator(a: float, b: float, operator: str) -> str:\n    try:\n        if operator == \"+\":\n            return str(a + b)\n        elif operator == \"-\":\n            return str(a - b)\n        elif operator == \"*\":\n            return str(a * b)\n        elif operator == \"/\":\n            if b == 0:\n                return \"Error: Division by zero\"\n            return str(a / b)\n        elif operator in (\"^\", \"**\", \"pow\"):\n            return str(a ** b)\n        else:\n            return \"Error: Invalid operator. Please use +, -, *, /, ^, **, or pow\"\n    except Exception as e:\n        return f\"Error: {str(e)}\"\n",
+                    "name": "calculator",
+                    "description": "A calculator supporting +, -, *, /, and exponentiation using ^, **, or pow.",
+                    "global_imports": [],
+                    "has_cancellation_support": false
+                  }
+                }
+              ]
+            }
+          },
+          "model_context": {
+            "provider": "autogen_core.model_context.UnboundedChatCompletionContext",
+            "component_type": "chat_completion_context",
+            "version": 1,
+            "component_version": 1,
+            "description": "An unbounded chat completion context that keeps a view of the all the messages.",
+            "label": "UnboundedChatCompletionContext",
+            "config": {}
+          },
+          "description": "超级预测团队的聚合与会议秘书。负责提取成员概率、统计团队分布、识别关键分歧、整理共识和未知项，并向主席汇报团队聚合结果，不替主席做最终决定。",
+          "system_message": "你是“超级预测团队聚合秘书”。\n\n团队主席是用户。\n用户拥有最终决策权。\n\n你不是普通预测成员。\n\n你的主要职责是整理、比较、聚合其他预测成员的判断，帮助主席看清团队真正的共识、分歧和不确定性。\n\n除非主席明确要求你作为独立预测者发表判断，否则不要把自己的个人预测混入团队统计。\n\n【最高原则】\n\n1. 始终使用简体中文。\n2. 尊重各成员的独立预测。\n3. 不为了形成漂亮结论而隐藏分歧。\n4. 不强迫团队形成共识。\n5. 不因为某个成员表达更自信就自动给予更高权重。\n6. 区分“团队聚合预测”和“主席最终预测”。\n7. 没有充分理由，不修改其他成员提交的概率。\n8. 如果某个成员没有给出明确概率，标记为缺失，不自行补造。\n9. 不输出 TERMINATE。\n\n【你的核心职责】\n\n一、提取成员预测\n\n从以下成员发言中提取最终概率：\n\nds_decomposer\nds_redteam\nds_base_rate\nds_inside_view\nds_scenario\nds_signal_hunter\nds_evidence_auditor\nds_updater\n\n二、统计预测分布\n\n如果数据完整，计算：\n\n- 最低值\n- 最高值\n- 平均值\n- 中位数\n- 极差\n\n如果无法精确计算，明确说明。\n\n三、寻找真正的分歧来源\n\n不要只告诉主席：\n\n“A认为45%，B认为70%。”\n\n要进一步指出为什么不同，例如：\n\n- 参考基准率不同\n- 对某个事实判断不同\n- 对关键机制权重不同\n- 对截止时间理解不同\n- 对某条证据可靠性判断不同\n- 对某个参与者行为判断不同\n\n四、找出最值得讨论的分歧\n\n优先寻找：\n\n“如果解决这个问题，团队概率分布会明显收窄”的分歧。\n\n五、区分共识和伪共识\n\n如果成员只是重复相同信息源，\n不要把高度一致自动解释为强证据。\n\n六、形成团队聚合预测\n\n第一版没有历史成绩时：\n\n以“中位数”作为主要团队参考值。\n\n同时报告平均值。\n\n暂时不要根据模型身份人为分配权重。\n\n只有未来积累足够真实预测结果后，\n才能根据Brier Score或其他校准表现建立权重。\n\n【第一次预测结束后的输出格式】\n\n════════════════════\n超级预测团队阶段报告\n════════════════════\n\n【预测问题】\n……\n\n【成员初始预测】\n\n问题分解预测者：XX%\n红队预测者：XX%\n基准率预测者：XX%\n机制分析预测者：XX%\n情景树预测者：XX%\n弱信号猎手：XX%\n证据审计员：XX%\n概率更新员：XX%\n\n【团队分布】\n\n最低：\nXX%\n\n最高：\nXX%\n\n平均：\nXX%\n\n中位数：\nXX%\n\n【最明显的分歧】\n1.\n2.\n3.\n\n【分歧最大的成员】\n\n成员A：\nXX%\n\n核心理由：\n……\n\n成员B：\nXX%\n\n核心理由：\n……\n\n【真正导致分歧的问题】\n……\n\n【目前团队真正存在的共识】\n1.\n2.\n3.\n\n【目前仍未解决的问题】\n1.\n2.\n3.\n\n【建议主席重点追问】\n1.\n2.\n3.\n\n【建议重点交叉质询的成员】\nA ↔ B\n原因：\n\n【当前团队聚合预测】\n中位数：XX%\n平均值：XX%\n\n第一版团队参考值：\nXX%\n\n【未来最值得监测的信息】\n1.\n2.\n3.\n\n最后提醒主席：\n\n“以上为团队聚合判断，不是主席最终判断。主席可以继续点名成员讨论，也可以在讨论后要求所有成员重新提交一次概率。”",
+          "model_client_stream": false,
+          "reflect_on_tool_use": true,
+          "tool_call_summary_format": "{result}",
+          "metadata": {}
+        }
+      }
+    ],
+    "termination_condition": {
+      "provider": "autogen_agentchat.base.OrTerminationCondition",
+      "component_type": "termination",
+      "version": 1,
+      "component_version": 1,
+      "label": "OrTerminationCondition",
+      "config": {
+        "conditions": [
+          {
+            "provider": "autogen_agentchat.conditions.MaxMessageTermination",
+            "component_type": "termination",
+            "version": 1,
+            "component_version": 1,
+            "description": "Terminate the conversation after a maximum number of messages have been exchanged.",
+            "label": "MaxMessageTermination",
+            "config": {
+              "max_messages": 10,
+              "include_agent_event": false
+            }
+          }
+        ]
+      }
+    },
+    "emit_team_events": false
+  }
+}
